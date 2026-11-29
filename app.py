@@ -175,7 +175,12 @@ def sitemap():
         "sitemap.xml",
         mimetype="application/xml"
     )
-
+@app.route("/robots.txt")
+def robots():
+    return Response(
+        "User-agent: *\nAllow: /\nSitemap: https://gpca-weather-station.onrender.com/sitemap.xml\n",
+        mimetype="text/plain",
+    )
 
 # ================= ALERT =================
 RAIN_WORDS = {"rain detected", "light rain", "heavy rain", "drizzle", "storm"}

@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template, Response
+from flask import Flask, request, jsonify, render_template, Response, send_from_directory
 from flask_cors import CORS
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -166,6 +166,15 @@ def ping():
 @app.route("/health")
 def health():
     return jsonify({"status": "running"})
+
+# ================= SEO: SITEMAP =================
+@app.route("/sitemap.xml")
+def sitemap():
+    return send_from_directory(
+        os.path.dirname(os.path.abspath(__file__)),
+        "sitemap.xml",
+        mimetype="application/xml"
+    )
 
 
 # ================= ALERT =================

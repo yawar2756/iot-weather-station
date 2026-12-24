@@ -30,7 +30,7 @@ def fetch(url, params, ttl, stale_for=0):
         if cached and now - cached[0] < ttl:
             return cached[1], False
         try:
-            with urlopen(key, timeout=6) as response:
+            with urlopen(key, timeout=10) as response:
                 data = json.load(response)
             if not isinstance(data, dict) or data.get("error"):
                 raise ValueError("Invalid provider response")

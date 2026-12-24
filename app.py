@@ -25,7 +25,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 SERVER_API_KEY = os.environ.get("API_KEY")
 
 if not DATABASE_URL:
-    app.logger.info("Campus station database disabled. India forecasts are available.")
+    app.logger.info("Personal station database disabled. India forecasts are available.")
 
 # Demo seeding is OFF unless explicitly enabled (set ENABLE_SEED=1 on the server).
 ENABLE_SEED = os.environ.get("ENABLE_SEED", "").lower() in ("1", "true", "yes")
@@ -36,7 +36,7 @@ VISIBILITY_ALERT_ENABLED = os.environ.get("VISIBILITY_ALERT_ENABLED", "").lower(
 OFFLINE_AFTER_SECONDS = 35
 
 DEMO_DEVICE = "DEMO-SIM"
-DEFAULT_DEVICE = "GPCA-STATION-01"
+DEFAULT_DEVICE = "YAWAR-STATION-01"
 UTC_NOW = "(NOW() AT TIME ZONE 'UTC')"
 
 
@@ -182,7 +182,7 @@ def sitemap():
 @app.route("/robots.txt")
 def robots():
     return Response(
-        "User-agent: *\nAllow: /\nSitemap: https://gpca-weather-station.onrender.com/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nSitemap: {request.url_root}sitemap.xml\n",
         mimetype="text/plain",
     )
 

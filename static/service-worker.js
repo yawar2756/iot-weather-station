@@ -1,14 +1,14 @@
-// GPCA Weather Station - Service Worker (v2)
+// Yawar Weather - Service Worker (v2)
 // Rules:
 //   * Pages (HTML)     -> network first, cached copy only if offline
 //   * /api/*           -> never cached, except latest/history as an offline fallback
 //   * /static + CDNs   -> stale-while-revalidate (fast, but updates on the next visit)
 // Bump VERSION whenever you want every visitor's old caches wiped.
 
-const VERSION = 'v4';
-const STATIC_CACHE = `gpca-weather-static-${VERSION}`;
-const PAGE_CACHE = `gpca-weather-pages-${VERSION}`;
-const API_CACHE = `gpca-weather-api-${VERSION}`;
+const VERSION = 'v5';
+const STATIC_CACHE = `yawar-weather-static-${VERSION}`;
+const PAGE_CACHE = `yawar-weather-pages-${VERSION}`;
+const API_CACHE = `yawar-weather-api-${VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, PAGE_CACHE, API_CACHE];
 
 const STATIC_ASSETS = [

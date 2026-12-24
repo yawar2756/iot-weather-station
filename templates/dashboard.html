@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Current weather and hourly and seven-day forecasts across India.">
   <meta name="theme-color" content="#101f31">
-  <title>GPCA Weather · India Forecasts</title>
-  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <title>Yawar Weather · India Forecasts</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png', v=2) }}">
+  <link rel="apple-touch-icon" href="/static/icon-192.png?v=2">
+  <link rel="manifest" href="/static/manifest.json?v=2">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/india.css') }}">
-  <script defer src="{{ url_for('static', filename='js/india.js', v=2) }}"></script>
+  <script defer src="{{ url_for('static', filename='js/india.js', v=3) }}"></script>
 </head>
 <body>
 <header><div class="shell nav">
-  <a class="brand" href="{{ url_for('dashboard') }}">GPCA Weather</a>
+  <a class="brand" href="{{ url_for('dashboard') }}">Yawar Weather</a>
   <a href="{{ url_for('about') }}">About</a>
 </div></header>
 <main class="shell" id="weather-app" data-default='{{ default_location | tojson }}'>
@@ -69,6 +71,6 @@
     </section>
   </div>
 </main>
-<footer class="shell">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>. Government Polytechnic College Anantnag.</footer>
+<footer class="shell">&copy; {{ current_year }} Yawar Nazir Sheikh · <a href="https://open-meteo.com/" title="Weather data by Open-Meteo" aria-label="Data source: Open-Meteo">Data source</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

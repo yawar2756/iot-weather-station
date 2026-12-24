@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>System Documentation | GPCA Weather Station</title>
+  <title>System Documentation | Yawar Weather Station</title>
 
-  <meta name="description" content="Technical documentation for the GPCA IoT weather station: architecture, sensors, data flow, and API.">
-  <link rel="canonical" href="https://gpca-weather-station.onrender.com/about">
+  <meta name="description" content="Technical documentation for the Yawar IoT weather station: architecture, sensors, data flow, and API.">
+  <link rel="canonical" href="{{ request.url_root }}about">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="System Documentation | GPCA Weather Station">
-  <meta property="og:description" content="Technical documentation for the GPCA IoT weather station: architecture, sensors, data flow, and API.">
-  <meta property="og:url" content="https://gpca-weather-station.onrender.com/about">
+  <meta property="og:title" content="System Documentation | Yawar Weather Station">
+  <meta property="og:description" content="Technical documentation for the Yawar IoT weather station: architecture, sensors, data flow, and API.">
+  <meta property="og:url" content="{{ request.url_root }}about">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png', v=2) }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <meta name="theme-color" content="#38BDF8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GPCA Weather">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="Yawar Weather">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png', v=2) }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
       <div class="brand-icon"><i class="fas fa-book" aria-hidden="true"></i></div>
       <div class="brand-title">
         <h1>Documentation</h1>
-        <div class="brand-subtitle"><i class="fas fa-university" aria-hidden="true"></i> GPCA IoT Lab</div>
+        <div class="brand-subtitle"><i class="fas fa-cloud" aria-hidden="true"></i> Personal weather station</div>
       </div>
     </div>
     <nav class="nav-links" aria-label="Main navigation">
@@ -49,7 +49,7 @@
     <section class="doc-section" style="text-align: center; margin: var(--space-16) 0 var(--space-12);">
     <h1 class="hero-title-gradient">System Architecture &amp; Overview</h1>
       <p class="hero-desc">
-        Comprehensive technical documentation for the IoT Weather Monitoring Station developed at Government Polytechnic College Anantnag.
+        Comprehensive technical documentation for the IoT Weather Monitoring Station used by Yawar Weather.
       </p>
     </section>
 
@@ -57,7 +57,7 @@
       <h2><i class="fas fa-info-circle" aria-hidden="true"></i> Project Overview</h2>
       <div class="doc-panel">
         <p>
-          The GPCA Weather Station is an educational and functional Internet of Things (IoT) project engineered by Computer Science students at Government Polytechnic College Anantnag. It provides automated, real-time meteorological monitoring using connected sensors, edge microcontrollers, and a cloud-native backend pipeline.
+          The Yawar Weather Station is an educational and functional Internet of Things (IoT) project for collecting local readings. It provides automated, real-time meteorological monitoring using connected sensors, edge microcontrollers, and a cloud-native backend pipeline.
         </p>
         <p>
           This repository serves as the official project showcase and live monitoring client, demonstrating full-stack IoT capabilities from hardware serial communication to cloud database persistence and responsive web dashboards.
@@ -108,15 +108,12 @@
         <p style="font-size: var(--text-xl); font-weight: var(--font-weight-semibold); color: var(--color-fg); margin-bottom: var(--space-2);">
           Yawar Nazir Sheikh & Muhammad Yaseen
         </p>
-        <p style="margin-bottom: 0; color: var(--color-fg-muted);">
-          Department of Computer Science Engineering<br>
-          Government Polytechnic College Anantnag (GPCA)
-        </p>
+
       </div>
     </div>
 
     <footer class="project-credit">
-      <p>&copy; {{ current_year }} GPCA Smart Weather Station Project</p>
+      <p>&copy; {{ current_year }} Yawar Smart Weather Station Project</p>
       <div style="margin-top: var(--space-4);">
         <a href="/" style="margin-right: var(--space-6);">Home</a>
         <a href="/dashboard">Live Dashboard</a>

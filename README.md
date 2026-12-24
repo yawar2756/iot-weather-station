@@ -1,6 +1,6 @@
-# GPCA Weather
+# Yawar Weather
 
-A Flask weather app from Government Polytechnic College Anantnag. The public dashboard uses Open-Meteo for model-based conditions and forecasts across India and opens in Anantnag by default.
+A Flask weather app by Yawar Nazir Sheikh. The public dashboard uses Open-Meteo for model-based conditions and forecasts across India and opens in Anantnag by default.
 
 - Search for a city or town through Open-Meteo's India-filtered geocoder.
 - View current conditions, the next 24 hours, a seven-day forecast, and seven days of recent model estimates.
@@ -15,14 +15,14 @@ python -m pip install -r requirements.txt
 python -m flask --app app run
 ```
 
-Open [the dashboard](http://127.0.0.1:5000/dashboard). An internet connection is required for data. The educational dashboard uses Open-Meteo's non-commercial public endpoints and needs no API key, database, or ESP8266. Review [Open-Meteo's terms](https://open-meteo.com/en/terms) before other uses.
+Open [the dashboard](http://127.0.0.1:5000/dashboard). An internet connection is required for data. The dashboard uses Open-Meteo's non-commercial public endpoints and needs no API key, database, or ESP8266. Review [Open-Meteo's terms](https://open-meteo.com/en/terms) before other uses.
 
 ## Deploy
 
 Use the existing Render/Gunicorn entry point in the Procfile. The forecast feature needs outbound HTTPS access to Open-Meteo.
 
-## Original campus station
+## Original personal station
 
-The original sensor dashboard is available at `/station`. Its ingestion, history, and export endpoints still use PostgreSQL and the configured `API_KEY`. Provider forecasts and model history are separate from campus sensor and demo data.
+The original sensor dashboard is available at `/station`. Its ingestion, history, and export endpoints still use PostgreSQL and the configured `API_KEY`. Provider forecasts and model history are separate from personal sensor and demo data.
 
 See [the original hardware documentation](https://github.com/yawar2756/iot-weather-station/blob/59dadcdf1961832d619a49000c1fa6b694f1b931/README.md) for wiring and firmware setup.

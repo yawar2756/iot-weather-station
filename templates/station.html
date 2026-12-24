@@ -4,23 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>GPCA Live Weather Dashboard</title>
-  <meta name="description" content="View live weather data from GPCA's IoT weather station. Monitor temperature, humidity, rainfall and wind through the real-time dashboard.">
-  <link rel="canonical" href="https://gpca-weather-station.onrender.com/dashboard">
+  <title>Sensor dashboard | Yawar Weather</title>
+  <meta name="description" content="View live weather data from the personal weather station. Monitor temperature, humidity, rainfall and wind through the real-time dashboard.">
+  <link rel="canonical" href="{{ url_for('station', _external=True) }}">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Live Weather Dashboard | Government Polytechnic College Anantnag (GPCA)">
-  <meta property="og:description" content="View live real-time weather analytics and historical trends from the GPCA Smart Weather Station at Government Polytechnic College Anantnag. Monitoring temperature, humidity, wind, and visibility.">
-  <meta property="og:url" content="https://gpca-weather-station.onrender.com/dashboard">
+  <meta property="og:title" content="Live Weather Dashboard | Yawar Weather">
+  <meta property="og:description" content="View live real-time weather analytics and historical trends from the Yawar Weather station. Monitoring temperature, humidity, wind, and visibility.">
+  <meta property="og:url" content="{{ url_for('station', _external=True) }}">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png', v=2) }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <meta name="theme-color" content="#38BDF8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GPCA Weather">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="Yawar Weather">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png', v=2) }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
     <div class="brand">
       <div class="brand-icon"><i class="fas fa-wind" aria-hidden="true"></i></div>
       <div class="brand-title">
-        <h1>Dashboard</h1>
+        <h1>Yawar Weather</h1>
         <div class="brand-subtitle">
           <span id="connection-status" class="connection-status connecting" role="status" aria-live="polite">
             <span class="connection-dot pulse"></span> Connecting...
@@ -123,7 +123,7 @@
     </div>
 
     <footer class="project-credit">
-      <p>&copy; {{ current_year }} GPCA Smart Weather Station • Government Polytechnic College Anantnag</p>
+      <p>&copy; {{ current_year }} Yawar Nazir Sheikh</p>
     </footer>
   </main>
 

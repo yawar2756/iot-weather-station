@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GPCA Smart Weather Station - Hardware Configuration
+   Yawar Weather - Hardware Configuration
    ========================================================================== */
 
 #ifndef CONFIG_H
@@ -15,7 +15,7 @@ const char* SERVER_URL = "https://gpca-weather-station.onrender.com/api/data";
 // #include "config.private.h"
 
 // Device Identity (for multi-station support)
-const char* DEVICE_ID  = "GPCA-STATION-01";
+const char* DEVICE_ID  = "YAWAR-STATION-01";
 
 // System Constants
 const long DATA_INTERVAL = 12000; // 12 seconds

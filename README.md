@@ -1,4 +1,6 @@
-# AtmosIQ
+# SkyWatch Weather
+
+[Live dashboard](https://skywatch.onrender.com/dashboard)
 
 A Flask weather app by Yawar Nazir Sheikh and Muhammad Yaseen. The public dashboard uses Open-Meteo for model-based conditions and forecasts across India and opens in Anantnag by default.
 
@@ -25,4 +27,4 @@ Use the existing Render/Gunicorn entry point in the Procfile. The forecast featu
 
 The original sensor dashboard is available at `/station`. Its ingestion, history, and export endpoints still use PostgreSQL and the configured `API_KEY`. Provider forecasts and model history are separate from personal sensor and demo data.
 
-See [the original hardware documentation](https://github.com/yawar2756/atmosiq/blob/59dadcdf1961832d619a49000c1fa6b694f1b931/README.md) for wiring and firmware setup.
+See [the original hardware documentation](https://github.com/yawar2756/skywatch/blob/59dadcdf1961832d619a49000c1fa6b694f1b931/README.md) for wiring and firmware setup.

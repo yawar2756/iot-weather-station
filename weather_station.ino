@@ -36,7 +36,7 @@ const unsigned long WIFI_TIMEOUT_MS = 30000;
 
 /* ================= TLS =================
    ESP8266 setFingerprint() takes the SHA-1 fingerprint of the server certificate:
-     openssl s_client -connect gpca-weather-station.onrender.com:443 </dev/null 2>/dev/null \
+     openssl s_client -connect skywatch.onrender.com:443 </dev/null 2>/dev/null \
        | openssl x509 -fingerprint -sha1 -noout
    Hosting providers renew certificates regularly, which changes the fingerprint.
    When posts start failing with a negative HTTP code, regenerate this value and re-flash.
@@ -96,7 +96,7 @@ void noteFailure(const char* why) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("\n🚀 AtmosIQ SYSTEM INITIALIZING");
+  Serial.println("\n🚀 SkyWatch Weather SYSTEM INITIALIZING");
 
   if (!connectWiFi(WIFI_TIMEOUT_MS)) {
     Serial.println("❌ WiFi not available, restarting");

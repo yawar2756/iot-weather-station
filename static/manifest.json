@@ -1,6 +1,6 @@
 {
-  "name": "Yawar Weather",
-  "short_name": "Yawar Weather",
+  "name": "AtmosIQ",
+  "short_name": "AtmosIQ",
   "description": "Hourly and seven-day forecasts across India",
   "start_url": "/dashboard",
   "display": "standalone",

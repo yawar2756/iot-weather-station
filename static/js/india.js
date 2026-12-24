@@ -17,7 +17,8 @@
   };
   let selected = fallback;
   try {
-    const saved = JSON.parse(localStorage.getItem('yawar-location') ||
+    const saved = JSON.parse(localStorage.getItem('atmosiq-location') ||
+      localStorage.getItem('yawar-location') ||
       localStorage.getItem('gpca-india-location'));
     if (saved && typeof saved.name === 'string' &&
         Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) &&
@@ -181,7 +182,7 @@
         button.type = 'button';
         button.addEventListener('click', () => {
           selected = place;
-          try { localStorage.setItem('yawar-location', JSON.stringify(place)); } catch {}
+          try { localStorage.setItem('atmosiq-location', JSON.stringify(place)); } catch {}
           get('query').focus();
           get('results').replaceChildren();
           get('search-status').textContent = '';
@@ -201,7 +202,7 @@
     const file = new Blob([['date,min_c,max_c,precipitation_mm,uv_max', ...rows].join('\r\n')], { type: 'text/csv' });
     const link = element('a');
     link.href = URL.createObjectURL(file);
-    link.download = 'yawar-weather-' + shownLocation.name.replace(/[^\w-]+/g, '-') + '.csv';
+    link.download = 'atmosiq-' + shownLocation.name.replace(/[^\w-]+/g, '-') + '.csv';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });

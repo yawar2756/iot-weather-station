@@ -96,7 +96,7 @@ void noteFailure(const char* why) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("\n🚀 YAWAR WEATHER SYSTEM INITIALIZING");
+  Serial.println("\n🚀 AtmosIQ SYSTEM INITIALIZING");
 
   if (!connectWiFi(WIFI_TIMEOUT_MS)) {
     Serial.println("❌ WiFi not available, restarting");

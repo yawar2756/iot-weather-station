@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template, Response, send_from_directory
+from flask import Flask, request, jsonify, render_template, Response
 from flask_cors import CORS
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -36,7 +36,7 @@ VISIBILITY_ALERT_ENABLED = os.environ.get("VISIBILITY_ALERT_ENABLED", "").lower(
 OFFLINE_AFTER_SECONDS = 35
 
 DEMO_DEVICE = "DEMO-SIM"
-DEFAULT_DEVICE = "YAWAR-STATION-01"
+DEFAULT_DEVICE = "ATMOSIQ-STATION-01"
 UTC_NOW = "(NOW() AT TIME ZONE 'UTC')"
 
 
@@ -174,11 +174,9 @@ def health():
 # ================= SEO: SITEMAP =================
 @app.route("/sitemap.xml")
 def sitemap():
-    return send_from_directory(
-        os.path.dirname(os.path.abspath(__file__)),
-        "sitemap.xml",
-        mimetype="application/xml"
-    )
+    return Response(render_template("sitemap.xml"), mimetype="application/xml")
+
+
 @app.route("/robots.txt")
 def robots():
     return Response(

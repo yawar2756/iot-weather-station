@@ -15,7 +15,7 @@ const char* API_KEY    = "your-api-key-here";     // Must match Render env var
 const char* WIFI_SSID  = "your-wifi-ssid";         // Your WiFi name
 const char* WIFI_PASS  = "your-wifi-password";     // Your WiFi password
 const char* SERVER_URL = "https://gpca-weather-station.onrender.com/api/data";
-const char* DEVICE_ID  = "YAWAR-STATION-01";
+const char* DEVICE_ID  = "ATMOSIQ-STATION-01";
 
 // Optional: Override default interval (ms)
 const long DATA_INTERVAL = 12000; // 12 seconds

@@ -11,7 +11,10 @@ import random
 import time
 import hmac
 
+from weather_api import DEFAULT_LOCATION, weather
+
 app = Flask(__name__)
+app.register_blueprint(weather)
 
 # Only the read-only GET endpoints are open to other origins.
 # The dashboard is same-origin and the ESP8266 is not a browser, so POST needs no CORS.
@@ -22,9 +25,6 @@ print("🔥 SERVER STARTED")
 # ================= CONFIG =================
 DATABASE_URL = os.environ.get("DATABASE_URL")
 SERVER_API_KEY = os.environ.get("API_KEY")
-if not SERVER_API_KEY:
-    print("❌ FATAL: API_KEY environment variable not set")
-    raise RuntimeError("API_KEY not configured")
 
 if not DATABASE_URL:
     print("⚠️  WARNING: DATABASE_URL is not set. The database will be unavailable.")
@@ -121,7 +121,8 @@ def maybe_prune(cur):
 
 
 def key_ok(candidate):
-    return bool(candidate) and hmac.compare_digest(str(candidate), SERVER_API_KEY)
+    return bool(SERVER_API_KEY and isinstance(candidate, str) and
+                hmac.compare_digest(candidate.encode(), SERVER_API_KEY.encode()))
 
 
 def to_number(value, lo, hi):
@@ -145,17 +146,22 @@ def clean_text(value, max_len):
 # ================= PAGES =================
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("dashboard.html", default_location=DEFAULT_LOCATION)
 
 
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
+    return render_template("dashboard.html", default_location=DEFAULT_LOCATION)
 
 
 @app.route("/about")
 def about():
-    return render_template("about.html")
+    return render_template("india_about.html")
+
+
+@app.route("/station")
+def station():
+    return render_template("station.html")
 
 
 @app.route("/ping")

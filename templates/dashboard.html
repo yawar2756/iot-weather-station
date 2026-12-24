@@ -1,135 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-  <title>GPCA Live Weather Dashboard</title>
-  <meta name="description" content="View live weather data from GPCA's IoT weather station. Monitor temperature, humidity, rainfall and wind through the real-time dashboard.">
-  <link rel="canonical" href="https://gpca-weather-station.onrender.com/dashboard">
-
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Live Weather Dashboard | Government Polytechnic College Anantnag (GPCA)">
-  <meta property="og:description" content="View live real-time weather analytics and historical trends from the GPCA Smart Weather Station at Government Polytechnic College Anantnag. Monitoring temperature, humidity, wind, and visibility.">
-  <meta property="og:url" content="https://gpca-weather-station.onrender.com/dashboard">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <meta name="theme-color" content="#38BDF8">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GPCA Weather">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
-
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Current weather and hourly and seven-day forecasts across India.">
+  <meta name="theme-color" content="#101f31">
+  <title>GPCA Weather · India Forecasts</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/india.css') }}">
+  <script defer src="{{ url_for('static', filename='js/india.js') }}"></script>
 </head>
 <body>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon"><i class="fas fa-wind" aria-hidden="true"></i></div>
-      <div class="brand-title">
-        <h1>Dashboard</h1>
-        <div class="brand-subtitle">
-          <span id="connection-status" class="connection-status connecting" role="status" aria-live="polite">
-            <span class="connection-dot pulse"></span> Connecting...
-          </span>
-        </div>
+<header><div class="shell nav">
+  <a class="brand" href="{{ url_for('dashboard') }}">GPCA Weather</a>
+  <a href="{{ url_for('about') }}">About</a>
+</div></header>
+<main class="shell" id="weather-app" data-default='{{ default_location | tojson }}'>
+  <section class="intro">
+    <h1>Weather across India</h1>
+    <form id="location-search" role="search">
+      <label for="query">Find a city or town</label>
+      <div class="search-row">
+        <input id="query" name="q" required minlength="2" maxlength="80" placeholder="Try Mumbai or Guwahati">
+        <button>Search</button>
       </div>
-    </div>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="/" class="btn btn-secondary">Home</a>
-      <a href="/api/export" class="btn btn-secondary"><i class="fas fa-download" aria-hidden="true"></i> Export Data</a>
-    </nav>
-  </header>
-
-  <main id="main" class="container">
-    <!-- Weather Alerts Banner -->
-    <div id="alert-banner" class="alert alert-info" role="alert">
-      <i class="fas fa-exclamation-triangle alert-icon" aria-hidden="true"></i>
-      <div class="alert-content">
-        <div class="alert-title">Weather Alert</div>
-        <div class="alert-message" id="alert-text">--</div>
+      <p id="search-status" role="status"></p>
+      <ul id="results" aria-label="Matching locations"></ul>
+    </form>
+  </section>
+  <p id="forecast-status" role="status">Loading forecast…</p>
+  <button type="button" id="retry" hidden>Retry forecast</button>
+  <noscript><p>Enable JavaScript to load location forecasts.</p></noscript>
+  <div id="forecast" hidden>
+    <section class="current panel" aria-labelledby="place">
+      <div>
+        <h2 id="place"></h2>
+        <p id="condition"></p>
+        <p id="temperature"></p>
+        <p id="as-of"></p>
       </div>
-    </div>
-
-    <!-- Top Stats Row -->
-    <div class="dashboard-grid">
-      <div class="panel stat-panel">
-        <span class="stat-label">Temperature</span>
-        <div class="stat-value" id="val-temp">--°C</div>
-        <div class="stat-footer" id="val-temp-range">Range: -- / --</div>
+      <dl id="metrics" class="metrics"></dl>
+    </section>
+    <section class="panel">
+      <h2>Next 24 hours</h2>
+      <p class="muted">Temperature and chance of precipitation · IST</p>
+      <div class="scroller" tabindex="0" role="region" aria-label="Hourly forecast">
+        <ol id="hourly" class="hourly"></ol>
       </div>
-      <div class="panel stat-panel">
-        <span class="stat-label">Humidity</span>
-        <div class="stat-value" id="val-hum">--%</div>
-        <div class="stat-footer" id="val-trend">Temp trend: --</div>
+    </section>
+    <section class="panel">
+      <h2>7-day forecast</h2>
+      <div class="scroller" tabindex="0" role="region" aria-label="Daily forecast">
+        <table>
+          <thead><tr><th scope="col">Day</th><th scope="col">Conditions</th><th scope="col">Low / High</th><th scope="col">Precipitation</th><th scope="col">Max UV</th></tr></thead>
+          <tbody id="daily"></tbody>
+        </table>
       </div>
-      <div class="panel stat-panel">
-        <span class="stat-label">Wind Speed</span>
-        <div class="stat-value" id="val-wind">-- km/h</div>
-        <div class="stat-footer" id="val-direction">Direction: N/A</div>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><h2>Past 7 days</h2><button type="button" id="export">Download CSV</button></div>
+      <p class="muted">Model estimates for this location</p>
+      <div class="scroller" tabindex="0" role="region" aria-label="Past seven days">
+        <table>
+          <thead><tr><th scope="col">Day</th><th scope="col">Conditions</th><th scope="col">Low / High</th><th scope="col">Precipitation</th><th scope="col">Max UV</th></tr></thead>
+          <tbody id="past"></tbody>
+        </table>
       </div>
-      <div class="panel stat-panel">
-        <span class="stat-label">System Status</span>
-        <div class="stat-value" id="val-status">--</div>
-        <div class="stat-footer">
-          <span id="val-update">Last update: --s ago</span>
-          <span id="device-badge" class="device-info">Device: --</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Content Row -->
-    <div class="dashboard-grid">
-      <div class="panel main-chart-panel">
-        <div class="chart-header">
-          <h3>Temperature Analysis</h3>
-          <div class="chart-controls">
-            <button class="control-btn active" onclick="setChartMode('hourly', this)">12 Hours</button>
-            <button class="control-btn" onclick="setChartMode('daily', this)">7 Days</button>
-          </div>
-        </div>
-        <div class="chart-wrapper">
-          <canvas id="weatherChart" role="img" aria-label="Line chart of temperature over time"></canvas>
-          <p id="chart-empty" class="stat-footer" hidden>No temperature data in this range yet.</p>
-        </div>
-      </div>
-
-      <div class="side-panel">
-        <div class="panel" style="text-align: center;">
-          <div class="weather-icon-lg" id="weather-icon"><i class="fas fa-cloud-sun" aria-hidden="true"></i></div>
-          <h3 id="val-rain">--</h3>
-          <p class="stat-footer">Current Precipitation</p>
-        </div>
-        <div class="panel">
-          <h4 class="stat-label">Light Level</h4>
-          <div class="stat-value" id="val-vis">--%</div>
-          <div class="vis-track">
-            <div id="vis-bar" class="vis-fill"></div>
-          </div>
-          <div class="stat-footer" id="val-vis-status">Day/night sensor</div>
-        </div>
-      </div>
-    </div>
-
-    <footer class="project-credit">
-      <p>&copy; {{ current_year }} GPCA Smart Weather Station • Government Polytechnic College Anantnag</p>
-    </footer>
-  </main>
-
-  <!-- Toast Container -->
-  <div id="toast-container"></div>
-
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    </section>
+  </div>
+</main>
+<footer class="shell">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>. Government Polytechnic College Anantnag.</footer>
 </body>
 </html>

@@ -10,7 +10,7 @@ const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 
 // Server Configuration
-const char* SERVER_URL = "https://skywatch.onrender.com/api/data";
+const char* SERVER_URL = "https://skywatch-weather.onrender.com/api/data";
 // API_KEY must be set in config.private.h (not committed to git)
 // #include "config.private.h"
 

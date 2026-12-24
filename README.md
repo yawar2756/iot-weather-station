@@ -1,6 +1,6 @@
 # SkyWatch Weather
 
-[Live dashboard](https://skywatch.onrender.com/dashboard)
+[Live dashboard](https://skywatch-weather.onrender.com/dashboard)
 
 A Flask weather app by Yawar Nazir Sheikh and Muhammad Yaseen. The public dashboard uses Open-Meteo for model-based conditions and forecasts across India and opens in Anantnag by default.
 

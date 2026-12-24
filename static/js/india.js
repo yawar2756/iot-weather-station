@@ -49,6 +49,20 @@
   async function json(path, params, signal) {
     const response = await fetch(path + '?' + new URLSearchParams(params), { signal, cache: 'no-store' });
     const data = await response.json();
+    if (response.status === 503 && data.forecast_params) {
+      const forecast = await json('https://api.open-meteo.com/v1/forecast',
+        data.forecast_params, signal);
+      return { ...forecast, fetched_at: new Date().toISOString() };
+    }
+    if (response.status === 503 && path === '/api/india/locations') {
+      const places = await json('https://geocoding-api.open-meteo.com/v1/search',
+        { name: params.q.trim(), countryCode: 'IN', language: 'en', count: 10 }, signal);
+      const locations = (places.results || []).filter(place => place.country_code === 'IN')
+        .map(({ name, admin1, latitude, longitude }) => ({
+          name, region: admin1 || '', latitude, longitude
+        }));
+      return { locations };
+    }
     if (!response.ok) throw new Error(data.error || 'Request failed.');
     return data;
   }

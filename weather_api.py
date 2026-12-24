@@ -90,5 +90,6 @@ def forecast():
     try:
         data, stale = fetch(FORECAST, params, 600, 10800)
     except RuntimeError:
-        return jsonify(error="Forecast is temporarily unavailable. Please try again."), 503
+        return jsonify(error="Forecast is temporarily unavailable. Please try again.",
+                       forecast_params=params), 503
     return jsonify(**data, stale=stale, source="Open-Meteo")

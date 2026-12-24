@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About · GPCA Weather</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/india.css') }}">
+</head>
+<body>
+<header><div class="shell nav"><a class="brand" href="{{ url_for('dashboard') }}">GPCA Weather</a></div></header>
+<main class="shell">
+  <section class="intro"><h1>About GPCA Weather</h1></section>
+  <section class="panel">
+    <h2>Forecasts across India</h2>
+    <p>This Government Polytechnic College Anantnag project shows model-based current conditions, hourly and daily forecasts, and recent weather estimates. Search by city or town to change locations. All times are in IST.</p>
+    <p>Data comes from <a href="https://open-meteo.com/">Open-Meteo</a>. The forecast works without station hardware. For official warnings, visit the <a href="https://mausam.imd.gov.in/">India Meteorological Department</a>.</p>
+    <p><a href="{{ url_for('station') }}">Original campus sensor dashboard</a></p>
+  </section>
+</main>
+</body>
+</html>

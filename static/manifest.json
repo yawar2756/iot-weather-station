@@ -1,22 +1,22 @@
 {
-  "name": "SkyWatch Weather",
-  "short_name": "SkyWatch Weather",
-  "description": "Hourly and seven-day forecasts across India",
+  "name": "GPCA Smart Weather Station",
+  "short_name": "GPCA Weather",
+  "description": "Real-time IoT environmental monitoring dashboard for Government Polytechnic College Anantnag",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#101f31",
-  "theme_color": "#101f31",
+  "background_color": "#0B0F19",
+  "theme_color": "#38BDF8",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [
     {
-      "src": "/static/icon-192.png?v=2",
+      "src": "/static/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/icon-512.png?v=2",
+      "src": "/static/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
@@ -24,7 +24,8 @@
   ],
   "categories": [
     "weather",
-    "utilities"
+    "utilities",
+    "education"
   ],
   "shortcuts": [
     {
@@ -34,7 +35,19 @@
       "url": "/dashboard",
       "icons": [
         {
-          "src": "/static/icon-192.png?v=2",
+          "src": "/static/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Data Export",
+      "short_name": "Export",
+      "description": "Download CSV of historical data",
+      "url": "/api/export",
+      "icons": [
+        {
+          "src": "/static/icon-192.png",
           "sizes": "192x192"
         }
       ]

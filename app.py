@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template, Response
+from flask import Flask, request, jsonify, render_template, Response, send_from_directory
 from flask_cors import CORS
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -11,21 +11,23 @@ import random
 import time
 import hmac
 
-from weather_api import DEFAULT_LOCATION, weather
-
 app = Flask(__name__)
-app.register_blueprint(weather)
 
 # Only the read-only GET endpoints are open to other origins.
 # The dashboard is same-origin and the ESP8266 is not a browser, so POST needs no CORS.
 CORS(app, resources={r"/api/(latest|history|export)": {"origins": "*", "methods": ["GET"]}})
 
+print("🔥 SERVER STARTED")
+
 # ================= CONFIG =================
 DATABASE_URL = os.environ.get("DATABASE_URL")
 SERVER_API_KEY = os.environ.get("API_KEY")
+if not SERVER_API_KEY:
+    print("❌ FATAL: API_KEY environment variable not set")
+    raise RuntimeError("API_KEY not configured")
 
 if not DATABASE_URL:
-    app.logger.info("Personal station database disabled. India forecasts are available.")
+    print("⚠️  WARNING: DATABASE_URL is not set. The database will be unavailable.")
 
 # Demo seeding is OFF unless explicitly enabled (set ENABLE_SEED=1 on the server).
 ENABLE_SEED = os.environ.get("ENABLE_SEED", "").lower() in ("1", "true", "yes")
@@ -36,7 +38,7 @@ VISIBILITY_ALERT_ENABLED = os.environ.get("VISIBILITY_ALERT_ENABLED", "").lower(
 OFFLINE_AFTER_SECONDS = 35
 
 DEMO_DEVICE = "DEMO-SIM"
-DEFAULT_DEVICE = "SKYWATCH-STATION-01"
+DEFAULT_DEVICE = "GPCA-STATION-01"
 UTC_NOW = "(NOW() AT TIME ZONE 'UTC')"
 
 
@@ -93,7 +95,7 @@ def init_db():
         # Old firmware sent temp = -1 AND humidity = -1 (stored as NULL) on a DHT failure.
         # A real -1 °C reading always has a humidity value, so this pair is unambiguous.
         cur.execute("UPDATE weather SET temperature = NULL WHERE temperature = -1 AND humidity IS NULL")
-    app.logger.info("Station database ready")
+    print("✅ DB READY")
 
 
 if DATABASE_URL:
@@ -119,8 +121,7 @@ def maybe_prune(cur):
 
 
 def key_ok(candidate):
-    return bool(SERVER_API_KEY and isinstance(candidate, str) and
-                hmac.compare_digest(candidate.encode(), SERVER_API_KEY.encode()))
+    return bool(candidate) and hmac.compare_digest(str(candidate), SERVER_API_KEY)
 
 
 def to_number(value, lo, hi):
@@ -144,22 +145,17 @@ def clean_text(value, max_len):
 # ================= PAGES =================
 @app.route("/")
 def home():
-    return render_template("dashboard.html", default_location=DEFAULT_LOCATION)
+    return render_template("index.html")
 
 
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html", default_location=DEFAULT_LOCATION)
+    return render_template("dashboard.html")
 
 
 @app.route("/about")
 def about():
-    return render_template("india_about.html")
-
-
-@app.route("/station")
-def station():
-    return render_template("station.html")
+    return render_template("about.html")
 
 
 @app.route("/ping")
@@ -174,13 +170,15 @@ def health():
 # ================= SEO: SITEMAP =================
 @app.route("/sitemap.xml")
 def sitemap():
-    return Response(render_template("sitemap.xml"), mimetype="application/xml")
-
-
+    return send_from_directory(
+        os.path.dirname(os.path.abspath(__file__)),
+        "sitemap.xml",
+        mimetype="application/xml"
+    )
 @app.route("/robots.txt")
 def robots():
     return Response(
-        f"User-agent: *\nAllow: /\nSitemap: {request.url_root}sitemap.xml\n",
+        "User-agent: *\nAllow: /\nSitemap: https://gpca-weather-station.onrender.com/sitemap.xml\n",
         mimetype="text/plain",
     )
 

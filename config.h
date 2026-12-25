@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SkyWatch Weather - Hardware Configuration
+   GPCA Smart Weather Station - Hardware Configuration
    ========================================================================== */
 
 #ifndef CONFIG_H
@@ -10,12 +10,12 @@ const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 
 // Server Configuration
-const char* SERVER_URL = "https://skywatch-weather.onrender.com/api/data";
+const char* SERVER_URL = "https://gpca-weather-station.onrender.com/api/data";
 // API_KEY must be set in config.private.h (not committed to git)
 // #include "config.private.h"
 
 // Device Identity (for multi-station support)
-const char* DEVICE_ID  = "SKYWATCH-STATION-01";
+const char* DEVICE_ID  = "GPCA-STATION-01";
 
 // System Constants
 const long DATA_INTERVAL = 12000; // 12 seconds

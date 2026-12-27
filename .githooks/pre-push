@@ -1,3 +1,3 @@
 #!/bin/sh
 set -e
-node --check static/js/pages.js && node --check static/js/hybrid.js && node --check static/js/dashboard.js && node --test tests/*.test.js
+node --check static/js/sky.js && node --check static/js/pages.js && node --check static/js/hybrid.js && node --check static/js/dashboard.js && node --test tests/*.test.js

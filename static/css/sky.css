@@ -1,0 +1,36 @@
+.atmosphere{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;mask-image:linear-gradient(90deg,#0003,#000 66%)}
+.atmosphere canvas{position:absolute;inset:0;width:100%;height:100%}
+.scene :is(.sun,.moon){transition:opacity 1.2s}
+.scene[data-sky]:not([data-sky=clear],[data-sky=clouds]) :is(.sun,.moon){opacity:.16}
+.scene[data-sky=clouds] :is(.sun,.moon){opacity:.85}
+.scene[data-sky=storm] :is(.sun,.moon){opacity:0}
+.scene[data-sky]:not([data-sky=clear]) .atmosphere i{
+ position:absolute;left:-30%;width:160%;height:65%;top:-19%;opacity:.66;
+ background:radial-gradient(ellipse 18% 32% at 45% 47%,#a2bdce,transparent),
+ radial-gradient(ellipse 22% 43% at 68% 43%,#8faec3,transparent),
+ radial-gradient(ellipse 16% 29% at 81% 56%,#c1d4e3,transparent);
+ animation:sky-drift 21s ease-in-out infinite alternate
+}
+.scene[data-sky] .atmosphere i+i{animation-duration:32s;animation-delay:-21s;animation-direction:alternate-reverse;top:-8%;opacity:.45}
+.scene[data-sky=clouds] .atmosphere i{opacity:.4;top:-2%}
+.scene[data-sky=overcast] .atmosphere{background:linear-gradient(#637b94bc,transparent 70%)}
+.scene[data-sky=snow] .atmosphere{background:linear-gradient(#7c96b66e,#d4f2ff1c)}
+.scene[data-sky=storm] .atmosphere{background:linear-gradient(#12162ede,transparent);animation:sky-storm 14s ease-in-out infinite}
+.scene[data-sky=storm] .atmosphere i{filter:brightness(.52)}
+.scene[data-sky=fog] .atmosphere{background:linear-gradient(transparent,#c2dae966 48%,transparent 90%)}
+.scene[data-sky=fog] .atmosphere i{
+ top:12%;height:62%;opacity:.85;
+ background:radial-gradient(ellipse 26% 13% at 52% 30%,#ccdfebba,transparent),
+ radial-gradient(ellipse 24% 20% at 74% 52%,#ccdfebed,transparent),
+ radial-gradient(ellipse 30% 11% at 44% 70%,#c3dae9a6,transparent);
+ animation-duration:13s
+}
+.scene[data-sky=fog] .atmosphere i+i{top:26%;animation-duration:18s;opacity:.68}
+.scene.night .atmosphere i{filter:brightness(.72)}
+.scene.sky-paused .atmosphere,.scene.sky-paused .atmosphere i{animation-play-state:paused!important}
+@keyframes sky-drift{from{transform:translateX(-13%)}to{transform:translateX(12%)}}
+@keyframes sky-storm{0%,65%,79%,100%{filter:brightness(1)}71%{filter:brightness(1.55)}}
+@media(max-width:690px){.hero .atmosphere{height:42vw;mask-image:linear-gradient(#000,transparent)}}
+@media(prefers-reduced-motion:reduce),print{.scene .atmosphere,.scene .atmosphere i{animation:none!important}.scene :is(.sun,.moon){transition:none}}
+@media print{.atmosphere{display:none}}
+.atmosphere canvas{mask-image:linear-gradient(#000 55%,#0002 78%,transparent)}

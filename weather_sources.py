@@ -12,7 +12,7 @@ from flask import jsonify, request
 
 IST = timezone(timedelta(hours=5, minutes=30))
 METEO = "https://api.open-meteo.com/v1/forecast"
-CURRENT = "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature,wind_direction_10m"
+CURRENT = "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day,apparent_temperature,wind_direction_10m"
 HOURLY = "temperature_2m,relative_humidity_2m,wind_speed_10m"
 DAILY = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
 

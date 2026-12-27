@@ -5,7 +5,7 @@
 //   * /static + CDNs   -> stale-while-revalidate (fast, but updates on the next visit)
 // Bump VERSION whenever you want every visitor's old caches wiped.
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const STATIC_CACHE = `gpca-weather-static-${VERSION}`;
 const PAGE_CACHE = `gpca-weather-pages-${VERSION}`;
 const API_CACHE = `gpca-weather-api-${VERSION}`;
@@ -14,8 +14,10 @@ const KNOWN_CACHES = [STATIC_CACHE, PAGE_CACHE, API_CACHE];
 const STATIC_ASSETS = [
   '/static/css/hybrid.css',
   '/static/css/pages.css',
-  '/static/js/hybrid.js',
-  '/static/js/pages.js',
+  '/static/css/sky.css',
+  '/static/js/sky.js',
+  '/static/js/hybrid.js?v=8',
+  '/static/js/pages.js?v=8',
   '/static/leaflet/leaflet.css',
   '/static/leaflet/leaflet.js',
   '/static/favicon.png',

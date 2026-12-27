@@ -12,7 +12,7 @@ const sources={hardware:'Campus ESP8266',model:'Open-Meteo',virtual:'Virtual ESP
 const names={hardware:'Physical sensor',model:'Weather model',virtual:'Simulated data'};
 const endpoint='https://api.open-meteo.com/v1/forecast';
 const params={
-  current:'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature,wind_direction_10m',
+  current:'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day,apparent_temperature,wind_direction_10m',
   hourly:'temperature_2m,relative_humidity_2m,wind_speed_10m',
   daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
   timezone:'auto',past_days:7,forecast_days:7
@@ -57,7 +57,7 @@ function parseModel(raw){
     return {date,code:d.weather_code[k],hi:d.temperature_2m_max[k],lo:d.temperature_2m_min[k],rain:d.precipitation_probability_max[k]};
   });
   if(days.length!==7 || !rows.length) throw Error('Incomplete history');
-  return {source:'model',time:c.time,zone:raw.timezone,history:rows,days,code:c.weather_code,
+  return {source:'model',time:c.time,zone:raw.timezone,history:rows,days,code:c.weather_code,day:c.is_day,
     values:[c.temperature_2m,c.relative_humidity_2m,c.wind_speed_10m],
     apparent:c.apparent_temperature,direction:c.wind_direction_10m,rain:description(c.weather_code)};
 }
@@ -174,7 +174,7 @@ function render(){
   selected=mode==='auto'?(place===campus && physical || model || (!fetching && virtual) || null):
     mode==='hardware'?physical:mode==='model'?model:virtual;
   const key=selected?.source, [t,h,w]=selected?.values||[];
-  document.querySelector('.scene').classList.toggle('night',!!selected && (+selected.time.slice(11,13)<6 || +selected.time.slice(11,13)>=18));
+  updateWeatherSky({...selected,speed:w});
   $('place').textContent=place.name;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.mode)));
   $('health').textContent=({online:'Online',offline:'Offline',unconfigured:'Not connected',unavailable:'Unavailable'})[station?.status]||'Checking';

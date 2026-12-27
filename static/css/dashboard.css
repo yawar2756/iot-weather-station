@@ -194,3 +194,5 @@
       margin: 0 -2px;
     }
   
+
+#range-stats {font-size:.85rem;line-height:1.7;font-variant-numeric:tabular-nums;margin:.8rem 0 0} #range-stats:empty{display:none}

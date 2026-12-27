@@ -103,6 +103,7 @@
           <canvas id="weatherChart" role="img" aria-label="Line chart of temperature over time"></canvas>
           <p id="chart-empty" class="stat-footer" hidden>No temperature data in this range yet.</p>
         </div>
+        <p id="range-stats" role="status"></p>
       </div>
 
       <div class="side-panel">
@@ -130,6 +131,7 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 </body>
 </html>

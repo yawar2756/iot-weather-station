@@ -257,6 +257,13 @@
     }
 
     // ============ CHART ============
+    function showStats(points) {
+      const values = points.map(p => p.temp);
+      const output = $('range-stats');
+      if (!output) return;
+      output.textContent = summarizeTemperatures(values, chartMode);
+    }
+
     async function updateChart() {
       if (document.hidden) return;
       chartRequest?.abort();
@@ -279,6 +286,7 @@
 
         // Show empty state when no data
         if (!Array.isArray(historyData) || historyData.length === 0) {
+          showStats([]);
           weatherChart.data.labels = [];
           weatherChart.data.datasets[0].data = [];
           weatherChart.update('active');
@@ -300,11 +308,12 @@
                 : date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }))
             };
           })
-          .filter(d => !isNaN(d.time.getTime()) && !isNaN(d.temp));
+          .filter(d => !isNaN(d.time.getTime()) && Number.isFinite(d.temp)).sort((a,b) => a.time - b.time);
 
         console.log('[Chart] Valid points:', validPoints.length, validPoints);
 
         if (validPoints.length === 0) {
+          showStats([]);
           const canvas = $('weatherChart');
           const ctx = canvas.getContext('2d');
           if (!weatherChart) {
@@ -335,6 +344,7 @@
         weatherChart.data.datasets[0].data = temps;
         weatherChart.update('active');
 
+        showStats(validPoints);
         setChartEmpty(false);
         if (response.headers.get('X-Weather-Cached') === '1') {
           setChartEmpty(true);
@@ -342,6 +352,7 @@
         }
       } catch (error) {
         if (current !== chartRequest) return;
+        showStats([]);
         if (weatherChart) {
           weatherChart.data.labels = [];
           weatherChart.data.datasets[0].data = [];

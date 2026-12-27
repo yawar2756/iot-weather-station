@@ -168,6 +168,11 @@ def health():
     return jsonify({"status": "running"})
 
 # ================= SEO: SITEMAP =================
+@app.get("/googlefea4a74c194b7dcf.html")
+def google_verification():
+    return send_from_directory(app.root_path, "googlefea4a74c194b7dcf.html")
+
+
 @app.route("/sitemap.xml")
 def sitemap():
     return send_from_directory(

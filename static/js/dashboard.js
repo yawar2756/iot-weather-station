@@ -169,10 +169,10 @@
       // Error bodies and unexpected payloads must never look "live"
       if (!data || data.error || !data.device_status) { markUnavailable(); return; }
 
-      const online = data.device_status === 'Online';
+      const online = !data.cached && data.device_status === 'Online';
       document.body.classList.toggle('is-offline', !online);
       setConnectionStatus(online ? 'connected' : 'disconnected');
-      setText('val-status', online ? 'Operational' : 'Offline');
+      setText('val-status', data.cached ? 'Offline · saved reading' : online ? 'Operational' : 'Offline');
       $('val-status').style.color = online ? 'var(--color-primary)' : 'var(--color-danger)';
 
       if (!('temperature' in data)) {      // database has no readings yet
@@ -220,15 +220,24 @@
 
     // ============ POLLING ============
     let pollingInterval = null;
+    let polling = false;
+    let chartRequest;
     async function fetchData() {
+      if (polling || document.hidden) return;
+      polling = true;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
       try {
-        const response = await fetch('/api/latest', { cache: 'no-store' });
+        const response = await fetch('/api/latest', { cache: 'no-store', signal: controller.signal });
         const data = await response.json().catch(() => null);
         if (!response.ok) { markUnavailable(); return; }
         applyData(data);
       } catch (error) {
         console.error('Polling error:', error);
         markUnavailable();
+      } finally {
+        clearTimeout(timer);
+        polling = false;
       }
     }
 
@@ -241,17 +250,25 @@
 
     function setChartEmpty(isEmpty) {
       const el = $('chart-empty');
-      if (el) el.hidden = !isEmpty;
+      if (el) {
+        el.hidden = !isEmpty;
+        el.textContent = 'No temperature data in this range yet.';
+      }
     }
 
     // ============ CHART ============
     async function updateChart() {
+      if (document.hidden) return;
+      chartRequest?.abort();
+      const current = new AbortController();
+      chartRequest = current;
+      const timeout = setTimeout(() => current.abort(), 15000);
       try {
-        const response = await fetch(`/api/history?mode=${chartMode}`);
+        const response = await fetch(`/api/history?mode=${chartMode}`, { signal: current.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const historyData = await response.json();
 
-        console.log('[Chart] Raw data:', historyData);
+        if (current !== chartRequest) return;
 
         // Show empty state on chart
         const canvas = $('weatherChart');
@@ -319,9 +336,21 @@
         weatherChart.update('active');
 
         setChartEmpty(false);
-        console.log('[Chart] Updated successfully');
+        if (response.headers.get('X-Weather-Cached') === '1') {
+          setChartEmpty(true);
+          setText('chart-empty', 'Offline · showing saved history.');
+        }
       } catch (error) {
-        console.error('[Chart] Error:', error);
+        if (current !== chartRequest) return;
+        if (weatherChart) {
+          weatherChart.data.labels = [];
+          weatherChart.data.datasets[0].data = [];
+          weatherChart.update('none');
+        }
+        setChartEmpty(true);
+        setText('chart-empty', 'History unavailable. Select a range to retry.');
+      } finally {
+        clearTimeout(timeout);
       }
     }
 
@@ -342,6 +371,11 @@
     // ============ INIT ============
     function init() {
       startPolling();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { fetchData(); updateChart(); }
+      });
+      window.addEventListener('online', () => { fetchData(); updateChart(); });
+      window.addEventListener('offline', markUnavailable);
 
       updateChart();
       setInterval(updateClock, 1000);

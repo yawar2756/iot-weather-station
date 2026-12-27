@@ -5,7 +5,7 @@
 //   * /static + CDNs   -> stale-while-revalidate (fast, but updates on the next visit)
 // Bump VERSION whenever you want every visitor's old caches wiped.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const STATIC_CACHE = `gpca-weather-static-${VERSION}`;
 const PAGE_CACHE = `gpca-weather-pages-${VERSION}`;
 const API_CACHE = `gpca-weather-api-${VERSION}`;
@@ -44,7 +44,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((names) => Promise.all(
-        names.filter((n) => !KNOWN_CACHES.includes(n)).map((n) => caches.delete(n))
+        names.filter((n) => n.startsWith('gpca-weather-') && !KNOWN_CACHES.includes(n)).map((n) => caches.delete(n))
       ))
       .then(() => self.clients.claim())
   );
@@ -89,11 +89,27 @@ async function networkFirstApi(request) {
   const cache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) {
+      const copy = response.clone();
+      const headers = new Headers(copy.headers);
+      headers.set('X-Saved-At', String(Date.now()));
+      await cache.put(request, new Response(copy.body, { headers })).catch(() => {});
+    }
     return response;
   } catch (err) {
     const cached = await cache.match(request);
-    if (cached) return cached;
+    if (cached) {
+      // Never replay a previous Online status when the station cannot be reached.
+      if (new URL(request.url).pathname === '/api/latest') {
+        const last = await cached.json();
+        const elapsed = Math.max(0, Math.floor((Date.now() - Number(cached.headers.get('X-Saved-At') || Date.now())) / 1000));
+        return Response.json({ ...last, last_seen_seconds: Number(last.last_seen_seconds || 0) + elapsed, device_status: 'Offline', cached: true },
+          { headers: { 'Cache-Control': 'no-store' } });
+      }
+      return new Response(cached.body, { headers: {
+        'Content-Type': 'application/json', 'X-Weather-Cached': '1', 'Cache-Control': 'no-store'
+      } });
+    }
     return new Response(
       JSON.stringify({ error: 'Offline', device_status: 'Offline' }),
       { status: 503, headers: { 'Content-Type': 'application/json' } }

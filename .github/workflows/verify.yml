@@ -1,0 +1,28 @@
+name: Verify project
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sh .githooks/pre-push
+      - name: Check public deployment
+        if: github.event_name != 'pull_request'
+        run: |
+          for attempt in {1..10}; do
+            if curl -fsSL --max-time 35 https://gpca-weather-station.onrender.com/dashboard -o /tmp/public-page && grep -aFq 'range-stats' /tmp/public-page; then exit 0; fi
+            sleep 12
+          done
+          exit 1

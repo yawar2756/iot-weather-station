@@ -1,120 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GPCA Weather Station | Govt Polytechnic Anantnag</title>
-  
-  <meta name="msvalidate.01" content="7D9BC774D4930195EBF384A091FB3E9F">
-  
-  <meta name="description" content="Explore weather forecasts, a virtual ESP8266 and GPCA sensor data in Anantnag or search for a city.">
-  
-  <link rel="canonical" href="https://gpca-weather-station.onrender.com/">
-  
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="GPCA Weather Station | Govt Polytechnic Anantnag">
-  <meta property="og:description" content="Explore weather forecasts, a virtual ESP8266 and GPCA sensor data in Anantnag or search for a city.">
-  <meta property="og:url" content="https://gpca-weather-station.onrender.com/">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <meta name="theme-color" content="#38BDF8">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GPCA Weather">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
-
-  <!-- Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
-</head>
-<body>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon"><i class="fas fa-wind" aria-hidden="true"></i></div>
-      <div class="brand-title">
-        <h1>GPCA Weather Station</h1>
-        <div class="brand-subtitle">
-          <i class="fas fa-university" aria-hidden="true"></i> Govt Polytechnic College Anantnag
-        </div>
-      </div>
-    </div>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="/about" class="btn btn-secondary">Documentation</a>
-      <a href="/dashboard" class="btn btn-primary">
-        <i class="fas fa-chart-line" aria-hidden="true"></i> View Dashboard
-      </a>
-    </nav>
-  </header>
-
-  <main id="main" class="container">
-    <section class="hero-section">
-      <div class="status-panel">
-        <div id="device-status-badge" role="status" class="badge badge-warning">
-          <span class="badge-dot pulse"></span> Checking campus sensor…
-        </div>
-        <div class="tech-badge">
-          <i class="fas fa-sync fa-spin" aria-hidden="true"></i> Open-Meteo + IoT
-        </div>
-      </div>
-
-      <h2 class="hero-title">GPCA Smart Weather Station</h2>
-      <p class="hero-desc">
-        Explore current weather, seven-day forecasts and sensor history. Choose a location, try a virtual ESP8266 or connect the campus station.
-      </p>
-
-      <div class="cta-group">
-        <a href="/dashboard" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1rem;">
-          Explore the dashboard
-        </a>
-      </div>
-
-      <div class="tech-badges">
-        <div class="tech-badge"><i class="fas fa-microchip" aria-hidden="true"></i> ESP8266 Platform</div>
-        <div class="tech-badge"><i class="fas fa-database" aria-hidden="true"></i> PostgreSQL Cloud</div>
-        <div class="tech-badge"><i class="fab fa-python" aria-hidden="true"></i> Flask Engine</div>
-      </div>
-    </section>
-
-    <section id="features" class="feature-grid">
-      <div class="panel feature-card">
-        <div class="feature-icon"><i class="fas fa-thermometer-half" aria-hidden="true"></i></div>
-        <h3>Weather history</h3>
-        <p>Compare temperature, humidity and wind over 12 hours or 7 days. Export hourly data or print a report.</p>
-      </div>
-
-      <div class="panel feature-card">
-        <div class="feature-icon"><i class="fas fa-cloud-rain" aria-hidden="true"></i></div>
-        <h3>Seven-day forecast</h3>
-        <p>Search for a city or choose a point on the map for daily temperatures and precipitation probability.</p>
-      </div>
-
-      <div class="panel feature-card">
-        <div class="feature-icon"><i class="fas fa-wind" aria-hidden="true"></i></div>
-        <h3>Virtual station</h3>
-        <p>Try simulated ESP8266 readings and condition alerts without connecting a physical board.</p>
-      </div>
-    </section>
-
-    <footer class="project-credit">
-      <p>&copy; {{ current_year }} GPCA Smart Weather Station Project</p>
-      <p style="margin-top: 0.5rem;">
-        Engineered by <span>Yawar Nazir Sheikh</span> & <span>Muhammad Yaseen</span>
-      </p>
-    </footer>
-  </main>
-
-<script src="{{ url_for('static', filename='js/index.js') }}?v=6"></script>
-</body>
-</html>
+{% extends 'pages.html' %}
+{% set title='Anantnag weather' %}
+{% set description='Explore Anantnag weather, seven-day forecasts and GPCA’s virtual and physical ESP8266 stations.' %}
+{% block main %}
+<section class="scene hero" aria-label="Weather station overview">
+{% include 'mountains.html' %}
+<div class="intro">
+<small>ANANTNAG · JAMMU &amp; KASHMIR</small>
+<h1>GPCA Smart<br>Weather Station</h1>
+<p>Check the weather in Anantnag, explore a seven-day forecast or follow readings from a virtual campus sensor.</p>
+<div class="actions"><a class="go" href="/dashboard">Open dashboard <span aria-hidden="true">→</span></a><a class="secondary" href="/dashboard?source=virtual">Try virtual IoT</a></div>
+</div>
+<div id="snapshot" hidden>
+<div><small>ANANTNAG</small><a href="https://open-meteo.com/">Open-Meteo ↗</a></div>
+<div class="metrics"><div>Temperature<b id="local-temp"></b></div><div>Humidity<b id="local-rh"></b></div><div>Wind speed<b id="local-wind"></b></div></div>
+<div><span>Model estimate</span><time id="local-time"></time></div>
+</div>
+</section>
+<div class="section-title"><h2>Explore the station</h2><a href="/about">How it works →</a></div>
+<div class="tiles">
+{% for link,icon,label,caption in [
+('/dashboard?source=model#geography','<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>','Weather map','Search for a city or pick a point on the map to see its forecast.'),
+('/dashboard#history','<path d="M3 3v18h18M6 15l4-5 4 3 6-8"/>','Weather history','Compare temperature, humidity and wind over 12 hours or seven days.'),
+('/dashboard?source=hardware','<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M10 10h4v4h-4z"/>','Campus sensor','Check the ESP8266 connection and see when the station last reported.') ] %}
+<a class="panel tile" href="{{ link }}"><div class="row"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icon|safe }}</svg><span aria-hidden="true">↗</span></div><h3>{{ label }}</h3><p>{{ caption }}</p></a>
+{% endfor %}
+</div>
+{% endblock %}

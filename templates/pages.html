@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081620">
+<meta name="msvalidate.01" content="7D9BC774D4930195EBF384A091FB3E9F">
+<title>{{ title }} · GPCA Smart Weather Station</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="https://gpca-weather-station.onrender.com{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ title }} · GPCA Smart Weather Station">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="https://gpca-weather-station.onrender.com{{ request.path }}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/static/favicon.png">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GPCA Weather">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/css/hybrid.css">
+<link rel="stylesheet" href="/static/css/pages.css">
+<script defer src="/static/js/pages.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap top">
+{% include 'brand.html' %}
+<nav aria-label="Main">
+<a href="/" {% if request.path=='/' %}aria-current="page"{% endif %}>Home</a>
+<a href="/about" {% if request.path=='/about' %}aria-current="page"{% endif %}>About &amp; API</a>
+<a href="/dashboard" class="go">Dashboard <span aria-hidden="true">↗</span></a>
+</nav>
+</div></header>
+<main class="wrap" id="main">
+{% block main %}{% endblock %}
+</main>
+<div class="wrap">{% include 'station_footer.html' %}</div>
+</body></html>

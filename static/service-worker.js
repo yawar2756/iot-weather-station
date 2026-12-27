@@ -5,30 +5,23 @@
 //   * /static + CDNs   -> stale-while-revalidate (fast, but updates on the next visit)
 // Bump VERSION whenever you want every visitor's old caches wiped.
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = `gpca-weather-static-${VERSION}`;
 const PAGE_CACHE = `gpca-weather-pages-${VERSION}`;
 const API_CACHE = `gpca-weather-api-${VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, PAGE_CACHE, API_CACHE];
 
 const STATIC_ASSETS = [
-  '/static/css/main.css',
   '/static/css/hybrid.css',
+  '/static/css/pages.css',
   '/static/js/hybrid.js',
-  '/static/css/index.css',
-  '/static/css/dashboard.css',
-  '/static/css/about.css',
-  '/static/js/index.js',
-  '/static/js/analytics.js',
-  '/static/js/dashboard.js',
-  '/static/js/about.js',
+  '/static/js/pages.js',
+  '/static/leaflet/leaflet.css',
+  '/static/leaflet/leaflet.js',
   '/static/favicon.png',
   '/static/icon-192.png',
   '/static/icon-512.png',
-  '/static/manifest.json',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js'
+  '/static/manifest.json'
 ];
 
 const OFFLINE_FALLBACK_API = ['/api/latest', '/api/history'];

@@ -1,135 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>System Documentation | GPCA Weather Station</title>
-
-  <meta name="description" content="Technical documentation for the GPCA IoT weather station: architecture, sensors, data flow, and API.">
-  <link rel="canonical" href="https://gpca-weather-station.onrender.com/about">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="System Documentation | GPCA Weather Station">
-  <meta property="og:description" content="Technical documentation for the GPCA IoT weather station: architecture, sensors, data flow, and API.">
-  <meta property="og:url" content="https://gpca-weather-station.onrender.com/about">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <meta name="theme-color" content="#38BDF8">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GPCA Weather">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
-</head>
-<body>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon"><i class="fas fa-book" aria-hidden="true"></i></div>
-      <div class="brand-title">
-        <h1>Documentation</h1>
-        <div class="brand-subtitle"><i class="fas fa-university" aria-hidden="true"></i> GPCA IoT Lab</div>
-      </div>
-    </div>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="/" class="btn btn-secondary">Home</a>
-      <a href="/dashboard" class="btn btn-primary">Dashboard</a>
-    </nav>
-  </header>
-
-  <main id="main" class="container doc-container">
-    <section class="doc-section">
-      <h2>Using the station without hardware</h2>
-      <p>Auto mode prefers a fresh GPCA sensor reading in Anantnag. If the sensor is offline, it uses Open-Meteo estimates. If the provider is unreachable, it shows a labeled virtual station. The virtual station always represents an example day in Anantnag.</p>
-      <p>City search uses <a href="https://www.geonames.org/">GeoNames</a> locations. The map and seven-day forecast use weather data from <a href="https://open-meteo.com/">Open-Meteo</a>. Sensor history, model history and simulation are kept separate. Alerts are simple thresholds, not official warnings.</p>
-      <a href="https://github.com/yawar2756/iot-weather-station#hybrid-api">API reference</a>
-    </section>
-    <section class="doc-section" style="text-align: center; margin: var(--space-16) 0 var(--space-12);">
-    <h1 class="hero-title-gradient">System Architecture &amp; Overview</h1>
-      <p class="hero-desc">
-        Comprehensive technical documentation for the IoT Weather Monitoring Station developed at Government Polytechnic College Anantnag.
-      </p>
-    </section>
-
-    <div class="doc-section">
-      <h2><i class="fas fa-info-circle" aria-hidden="true"></i> Project Overview</h2>
-      <div class="doc-panel">
-        <p>
-          The GPCA Weather Station is an educational and functional Internet of Things (IoT) project engineered by Computer Science students at Government Polytechnic College Anantnag. It provides automated, real-time meteorological monitoring using connected sensors, edge microcontrollers, and a cloud-native backend pipeline.
-        </p>
-        <p>
-          This repository serves as the official project showcase and live monitoring client, demonstrating full-stack IoT capabilities from hardware serial communication to cloud database persistence and responsive web dashboards.
-        </p>
-      </div>
-    </div>
-
-    <div class="doc-section">
-      <h2><i class="fas fa-network-wired" aria-hidden="true"></i> System Architecture</h2>
-      <div class="doc-panel">
-        <div class="architecture-grid">
-          <div class="arch-card">
-            <h4>1. Edge Sensing Layer</h4>
-            <p>ESP8266 microcontroller gathering raw telemetry from DHT11, rain, wind, and visibility sensors.</p>
-          </div>
-          <div class="arch-card">
-            <h4>2. Transport Layer</h4>
-            <p>Secure HTTP/REST transmission of structured JSON payloads over Wi-Fi network infrastructure.</p>
-          </div>
-          <div class="arch-card">
-            <h4>3. Backend Pipeline</h4>
-            <p>Flask (Python) server handling request validation, priority alert evaluation, and time-series persistence.</p>
-          </div>
-          <div class="arch-card">
-            <h4>4. Presentation Layer</h4>
-            <p>Responsive web client utilizing Chart.js for real-time visualization and historical trend analysis.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="doc-section">
-      <h2><i class="fas fa-microchip" aria-hidden="true"></i> Hardware Specification</h2>
-      <div class="doc-panel">
-        <ul>
-          <li><b>Microcontroller:</b> ESP8266 Wi-Fi SoC</li>
-          <li><b>Temperature & Humidity:</b> DHT11 Digital Sensor</li>
-          <li><b>Precipitation:</b> Resistive/Digital Rain Detection Module</li>
-          <li><b>Wind Measurement:</b> Custom Anemometer Pulse Counter (GPIO Interrupt)</li>
-          <li><b>Visibility Index:</b> LDR Photocell Ambient Light Sensor</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="doc-section">
-      <h2><i class="fas fa-users" aria-hidden="true"></i> Project Authors</h2>
-      <div class="doc-panel" style="text-align: center;">
-        <p style="font-size: var(--text-xl); font-weight: var(--font-weight-semibold); color: var(--color-fg); margin-bottom: var(--space-2);">
-          Yawar Nazir Sheikh & Muhammad Yaseen
-        </p>
-        <p style="margin-bottom: 0; color: var(--color-fg-muted);">
-          Department of Computer Science Engineering<br>
-          Government Polytechnic College Anantnag (GPCA)
-        </p>
-      </div>
-    </div>
-
-    <footer class="project-credit">
-      <p>&copy; {{ current_year }} GPCA Smart Weather Station Project</p>
-      <div style="margin-top: var(--space-4);">
-        <a href="/" style="margin-right: var(--space-6);">Home</a>
-        <a href="/dashboard">Live Dashboard</a>
-      </div>
-    </footer>
-  </main>
-
-<script src="{{ url_for('static', filename='js/about.js') }}"></script>
-</body>
-</html>
+{% extends 'pages.html' %}
+{% set title='About & API' %}
+{% set description='How the GPCA weather station combines campus sensors, Open-Meteo weather data and a virtual ESP8266. Explore the hardware and Flask API.' %}
+{% block main %}
+<section class="scene hero compact">
+{% include 'mountains.html' %}
+<div class="intro">
+<small>ABOUT THE PROJECT</small>
+<h1>How the station works</h1>
+<p>Yawar Nazir Sheikh and Muhammad Yaseen built the station at Government Polytechnic College Anantnag to turn local sensor readings into weather charts.</p>
+<div class="actions"><a class="go" href="#api">Explore the API ↓</a><a class="secondary" href="https://github.com/yawar2756/iot-weather-station">View on GitHub ↗</a></div>
+</div>
+</section>
+<div class="section-title"><h2>How Auto selects a source</h2></div>
+<div class="tiles steps">
+{% for number,label,caption,mode in [
+('01','Campus sensor','Auto checks the campus ESP8266 first. A reading is current for 35 seconds after the server receives it.','hardware'),
+('02','Weather model','If the board is offline, the dashboard shows Open-Meteo estimates for Anantnag. The forecast also comes from Open-Meteo.','model'),
+('03','Virtual IoT','If both sources are unavailable, the virtual station generates labeled examples. The forecast stays empty.','virtual')] %}
+<section class="panel tile"><small>STEP {{ number }}</small><h3>{{ label }}</h3><p>{{ caption }}</p><a href="/dashboard?source={{ mode }}">{{ "Check sensor status" if mode=="hardware" else ("Explore modeled weather" if mode=="model" else "Try virtual IoT") }} →</a></section>
+{% endfor %}
+</div>
+<div class="details-grid">
+<section class="panel"><h2>Campus hardware</h2>
+<p>The ESP8266 sends readings over Wi-Fi to a Flask API. PostgreSQL stores the physical readings separately from the simulation.</p>
+<dl>
+<div><dt>Controller</dt><dd>ESP8266</dd></div>
+<div><dt>Temperature &amp; humidity</dt><dd>DHT11</dd></div>
+<div><dt>Rain detection</dt><dd>Wet / dry sensor</dd></div>
+<div><dt>Wind speed</dt><dd>Anemometer</dd></div>
+<div><dt>Ambient light</dt><dd>LDR</dd></div>
+</dl>
+</section>
+<section class="panel" id="api"><h2>Weather API</h2>
+<p>Open a sample JSON response or see the full reference for query parameters and device setup.</p>
+{% for path,label in [('station','Sensor status'),('station?history=1','Sensor history'),('virtual','Simulated data'),('outlook?lat=33.73&lon=75.15','Anantnag forecast')] %}
+<a class="endpoint" href="/api/{{ path }}"><code>GET</code><span>{{ label }}</span><span aria-hidden="true">↗</span></a>
+{% endfor %}
+<a class="reference" href="https://github.com/yawar2756/iot-weather-station#hybrid-api">Full API reference ↗</a>
+</section>
+</div>
+<section class="panel credits"><h2>Data sources &amp; alerts</h2>
+<p><a href="https://open-meteo.com/">Open-Meteo</a> provides weather estimates and forecasts. City search uses <a href="https://www.geonames.org/">GeoNames</a>, and the map uses <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Dashboard alerts use simple thresholds and are not official weather warnings.</p>
+</section>
+{% endblock %}

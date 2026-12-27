@@ -17,6 +17,16 @@ class HybridTests(unittest.TestCase):
         self.assertIn(b'Virtual IoT', self.client.get('/dashboard').data)
         self.assertIn(b'hybrid.js', self.client.get('/dashboard').data)
 
+    def test_public_pages(self):
+        for path in ('/', '/about', '/dashboard'):
+            page = self.client.get(path)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b'/static/css/hybrid.css', page.data)
+            self.assertIn(b'class="brand"', page.data)
+            self.assertIn(b'id="sky"', page.data)
+        self.assertIn(b'id="api"', self.client.get('/about').data)
+        self.assertIn(b'/dashboard?source=virtual', self.client.get('/').data)
+
     def test_no_secrets(self):
         self.assertEqual(self.client.get('/api/station').json['status'], 'unconfigured')
         self.assertEqual(self.client.post('/api/data', headers={'x-api-key':'anything'}).status_code, 401)

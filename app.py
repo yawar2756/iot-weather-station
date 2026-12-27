@@ -10,6 +10,7 @@ import math
 import random
 import time
 import hmac
+from weather_sources import register_sources
 
 app = Flask(__name__)
 
@@ -23,8 +24,7 @@ print("🔥 SERVER STARTED")
 DATABASE_URL = os.environ.get("DATABASE_URL")
 SERVER_API_KEY = os.environ.get("API_KEY")
 if not SERVER_API_KEY:
-    print("❌ FATAL: API_KEY environment variable not set")
-    raise RuntimeError("API_KEY not configured")
+    print("Read-only mode: device writes disabled")
 
 if not DATABASE_URL:
     print("⚠️  WARNING: DATABASE_URL is not set. The database will be unavailable.")
@@ -121,7 +121,7 @@ def maybe_prune(cur):
 
 
 def key_ok(candidate):
-    return bool(candidate) and hmac.compare_digest(str(candidate), SERVER_API_KEY)
+    return bool(SERVER_API_KEY and candidate) and hmac.compare_digest(candidate.encode(), SERVER_API_KEY.encode())
 
 
 def to_number(value, lo, hi):
@@ -142,6 +142,8 @@ def clean_text(value, max_len):
     return value or None
 
 
+register_sources(app, db_cursor, DEFAULT_DEVICE, OFFLINE_AFTER_SECONDS, bool(DATABASE_URL))
+
 # ================= PAGES =================
 @app.route("/")
 def home():
@@ -150,7 +152,7 @@ def home():
 
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
+    return render_template("hybrid.html")
 
 
 @app.route("/about")

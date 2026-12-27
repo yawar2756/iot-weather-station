@@ -7,14 +7,14 @@
   
   <meta name="msvalidate.01" content="7D9BC774D4930195EBF384A091FB3E9F">
   
-  <meta name="description" content="Live weather monitoring at Government Polytechnic College Anantnag. Track temperature, humidity, rainfall and wind through our IoT weather station.">
+  <meta name="description" content="Explore weather forecasts, a virtual ESP8266 and GPCA sensor data in Anantnag or search for a city.">
   
   <link rel="canonical" href="https://gpca-weather-station.onrender.com/">
   
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="GPCA Weather Station | Govt Polytechnic Anantnag">
-  <meta property="og:description" content="Live weather monitoring at Government Polytechnic College Anantnag. Track temperature, humidity, rainfall and wind through our IoT weather station.">
+  <meta property="og:description" content="Explore weather forecasts, a virtual ESP8266 and GPCA sensor data in Anantnag or search for a city.">
   <meta property="og:url" content="https://gpca-weather-station.onrender.com/">
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
@@ -62,22 +62,21 @@
     <section class="hero-section">
       <div class="status-panel">
         <div id="device-status-badge" role="status" class="badge badge-warning">
-          <span class="badge-dot pulse"></span> Checking System Status...
+          <span class="badge-dot pulse"></span> Checking campus sensor…
         </div>
         <div class="tech-badge">
-          <i class="fas fa-sync fa-spin" aria-hidden="true"></i> Updates every 10s
+          <i class="fas fa-sync fa-spin" aria-hidden="true"></i> Open-Meteo + IoT
         </div>
       </div>
 
-      <h2 class="hero-title">IoT Weather Monitoring</h2>
+      <h2 class="hero-title">GPCA Smart Weather Station</h2>
       <p class="hero-desc">
-        A student-built weather station: an ESP8266 reads temperature, humidity, rain and wind,
-        sends it to a cloud database, and this dashboard shows live and historical readings.
+        Explore current weather, seven-day forecasts and sensor history. Choose a location, try a virtual ESP8266 or connect the campus station.
       </p>
 
       <div class="cta-group">
         <a href="/dashboard" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1rem;">
-          Access Real-Time Data
+          Explore the dashboard
         </a>
       </div>
 
@@ -91,20 +90,20 @@
     <section id="features" class="feature-grid">
       <div class="panel feature-card">
         <div class="feature-icon"><i class="fas fa-thermometer-half" aria-hidden="true"></i></div>
-        <h3>Thermal Monitoring</h3>
-        <p>High-resolution temperature and humidity tracking with statistical trend analysis and historical data export.</p>
+        <h3>Weather history</h3>
+        <p>Compare temperature, humidity and wind over 12 hours or 7 days. Export hourly data or print a report.</p>
       </div>
 
       <div class="panel feature-card">
         <div class="feature-icon"><i class="fas fa-cloud-rain" aria-hidden="true"></i></div>
-        <h3>Precipitation Analysis</h3>
-        <p>Real-time rain detection with automated alert systems for adverse weather conditions.</p>
+        <h3>Seven-day forecast</h3>
+        <p>Search for a city or choose a point on the map for daily temperatures and precipitation probability.</p>
       </div>
 
       <div class="panel feature-card">
         <div class="feature-icon"><i class="fas fa-wind" aria-hidden="true"></i></div>
-        <h3>Wind Speed</h3>
-        <p>Anemometer integration for measuring wind speed, providing essential localized air movement data.</p>
+        <h3>Virtual station</h3>
+        <p>Try simulated ESP8266 readings and condition alerts without connecting a physical board.</p>
       </div>
     </section>
 
@@ -116,6 +115,6 @@
     </footer>
   </main>
 
-<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+<script src="{{ url_for('static', filename='js/index.js') }}?v=6"></script>
 </body>
 </html>

@@ -1,24 +1,24 @@
     async function updateStatus() {
       const badge = document.getElementById('device-status-badge');
       try {
-        const response = await fetch('/api/latest');
+        const response = await fetch('/api/station');
         const data = await response.json();
 
-        if (data.device_status === 'Online') {
+        if (data.status === 'online') {
           badge.className = 'badge badge-success';
-          badge.innerHTML = '<span class="badge-dot pulse"></span> System Operational';
+          badge.innerHTML = '<span class="badge-dot pulse"></span> Campus sensor online';
         } else {
-          badge.className = 'badge badge-danger';
-          badge.innerHTML = '<span class="badge-dot pulse"></span> System Offline';
+          badge.className = 'badge badge-success';
+          badge.innerHTML = '<span class="badge-dot pulse"></span> Hardware-free mode';
         }
       } catch (error) {
         badge.className = 'badge badge-warning';
-        badge.innerHTML = '<span class="badge-dot pulse"></span> Connection Error';
+        badge.innerHTML = '<span class="badge-dot pulse"></span> Virtual station available';
       }
     }
 
     updateStatus();
-    setInterval(updateStatus, 10000);
+    setInterval(updateStatus, 60000);
 
     // Service Worker Registration
     if ('serviceWorker' in navigator) {

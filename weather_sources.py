@@ -1,0 +1,111 @@
+"""Read-only sources for the hybrid GPCA dashboard. No synthetic database writes."""
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+import json
+import math
+import random
+import time
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+from flask import jsonify, request
+
+IST = timezone(timedelta(hours=5, minutes=30))
+METEO = "https://api.open-meteo.com/v1/forecast"
+CURRENT = "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature,wind_direction_10m"
+HOURLY = "temperature_2m,relative_humidity_2m,wind_speed_10m"
+DAILY = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+
+
+@lru_cache(maxsize=64)
+def outlook(lat, lon, bucket):
+    """Small, process-local fallback cache. Never accept a URL from a client."""
+    params = dict(latitude=lat, longitude=lon, current=CURRENT, hourly=HOURLY,
+                  daily=DAILY, timezone="auto", past_days=7, forecast_days=7)
+    with urlopen(METEO + "?" + urlencode(params, safe=","), timeout=5) as response:
+        data = json.loads(response.read(300000))
+    if not isinstance(data, dict) or not all(k in data for k in ("current", "hourly", "daily")):
+        raise ValueError("Invalid forecast")
+    return data
+
+
+def sample(moment):
+    """Stable for each ten-second interval, with correlated daily cycles."""
+    seed = int(moment.timestamp()) // 10
+    rng = random.Random(seed)
+    wave = math.sin((moment.hour + moment.minute / 60 - 9) * math.pi / 12)
+    temp = 12 + 7 * wave + 2 * math.sin(moment.timestamp() / 96000)
+    return [round(temp + rng.uniform(-.3, .3), 1),
+            round(68 - 21 * wave + rng.uniform(-2, 2)),
+            round(8 + 4 * wave + rng.uniform(-3, 3), 1)]
+
+
+def virtual(now):
+    start = now.replace(minute=0, second=0, microsecond=0)
+    history = []
+    for i in reversed(range(168)):
+        ts = start - timedelta(hours=i)
+        history.append([ts.strftime("%Y-%m-%dT%H:%M"), *sample(ts)])
+    return dict(source="virtual", device="DEMO-SIM", time=now.isoformat(timespec="seconds"),
+                values=sample(now), history=history,
+                rain="Simulated rain" if (int(now.timestamp()) // 3600) % 9 == 0 else "Dry",
+                light=90 if 7 <= now.hour < 18 else 25, direction=None)
+
+
+def register_sources(app, db_cursor, device, timeout, configured):
+    @app.get("/api/virtual")
+    def simulation():
+        response = jsonify(virtual(datetime.now(IST)))
+        response.headers["Cache-Control"] = "public, max-age=5"
+        return response
+
+    @app.get("/api/outlook")
+    def forecast():
+        lat = request.args.get("lat", type=float)
+        lon = request.args.get("lon", type=float)
+        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return jsonify(error="Valid lat and lon are required"), 400
+        try:
+            response = jsonify(outlook(round(lat, 4), round(lon, 4), int(time.time()) // 900))
+            response.headers["Cache-Control"] = "public, max-age=300"
+            return response
+        except (OSError, ValueError):
+            return jsonify(error="Weather provider unavailable"), 503
+
+    @app.get("/api/station")
+    def station():
+        if not configured:
+            return jsonify(source="hardware", status="unconfigured")
+        try:
+            with db_cursor() as cur:
+                cur.execute("""
+                    SELECT created_at, temperature, humidity, wind_speed, rain_status,
+                           visibility, wind_direction,
+                           EXTRACT(EPOCH FROM ((NOW() AT TIME ZONE 'UTC') - created_at))
+                    FROM weather WHERE device = %s ORDER BY created_at DESC LIMIT 1
+                """, (device,))
+                row = cur.fetchone()
+                if not row:
+                    return jsonify(source="hardware", status="offline")
+                age = int(row[7])
+                active = 0 <= age <= timeout and any(v is not None for v in row[1:6])
+                data = dict(source="hardware", device=device, age=age,
+                            status="online" if active else "offline",
+                            time=row[0].replace(tzinfo=timezone.utc).astimezone(IST).isoformat(),
+                            values=list(row[1:4]), rain=row[4], light=row[5], direction=row[6])
+                if request.args.get("history") == "1":
+                    cur.execute("""
+                        SELECT date_trunc('hour',created_at + INTERVAL '5 hours 30 minutes'),
+                               AVG(temperature), AVG(humidity), AVG(wind_speed)
+                        FROM weather WHERE device = %s
+                        AND created_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days'
+                        GROUP BY 1 ORDER BY 1
+                    """, (device,))
+                    data["history"] = [[ts.strftime("%Y-%m-%dT%H:%M"), t, h, w]
+                                       for ts, t, h, w in cur.fetchall()]
+                response = jsonify(data)
+                response.headers["Cache-Control"] = "no-store"
+                return response
+        except Exception:
+            app.logger.warning("Station storage unavailable")
+            return jsonify(source="hardware", status="unavailable"), 503

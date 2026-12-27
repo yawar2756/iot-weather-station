@@ -1,6 +1,6 @@
 # 🌩️ GPCA Smart Weather Station
 
-> Real-time IoT environmental monitoring for Government Polytechnic College Anantnag  
+> Weather forecasts, virtual IoT and optional campus sensors at Government Polytechnic College Anantnag
 > *Engineered by Yawar Nazir Sheikh & Muhammad Yaseen — CSE Department*
 
 ---
@@ -15,34 +15,50 @@
 
 ---
 
-## 📸 Project Preview
+## Explore the station
 
-| Live Dashboard | System Documentation | Weather Alerts |
-|:---:|:---:|:---:|
-| Realtime temperature & humidity charts with 12h / 7d views | Full IoT architecture documentation | Smart alert banners for Heat, Cold, Storm, Rain & Low Visibility |
+[Open dashboard](https://gpca-weather-station.onrender.com/dashboard) · [Try virtual IoT](https://gpca-weather-station.onrender.com/dashboard?source=virtual)
 
----
+The dashboard works without a board, database or write key. Choose a source above the readings.
 
-## 🎯 About
+| Mode | What you see |
+|---|---|
+| Auto | The GPCA device if it reported in the last 35 seconds, then Open-Meteo for Anantnag, then a labeled simulation during an outage |
+| Weather API | Modeled weather for a searched city or a point selected on the map |
+| Virtual IoT | Simulated temperature, humidity, wind, day/night and rain for a virtual ESP8266 in Anantnag |
+| Hardware | Only fresh readings from GPCA-STATION-01. Offline status and the last signal remain visible when available. |
 
-The **GPCA Smart Weather Station** is a full-stack IoT project that captures meteorological data — temperature, humidity, rain detection, wind speed, and ambient light — using ESP8266 edge sensors, streams it securely over HTTPS to a Flask backend running on Render, and visualizes it through an elegant Chart.js dashboard.
+Selecting Auto, Hardware or Virtual IoT returns to Anantnag. The seven-day forecast always comes from [Open-Meteo](https://open-meteo.com/). It remains separate from the active readings. When unavailable, the forecast stays empty.
 
-Designed as an educational showcase at Government Polytechnic College Anantnag, it bridges edge hardware, cloud persistence, and responsive web presentation.
+## Hybrid API
 
----
+| GET endpoint | Result |
+|---|---|
+| /api/station | Physical sensor status, last signal, age in seconds and readings when available |
+| /api/station?history=1 | Also includes hourly aggregates for the same device over the last seven days |
+| /api/virtual | Simulated values and 168 hourly samples generated without writing to PostgreSQL |
+| /api/outlook?lat=33.73068&lon=75.15418 | Open-Meteo current, hourly and daily JSON. Invalid coordinates return 400. Provider errors return 503. |
 
-## ⚡ Key Features
+Station and simulation responses use the same order for values (°C, humidity %, wind km/h). History rows begin with the local timestamp in IST. Null means unavailable. A hardware status other than online excludes the reading from current conditions. The original database APIs below remain available for firmware clients and diagnostics.
 
-- **🌡️ Real-Time Monitoring** — Live temperature, humidity, wind, rain, and light-level readings (the dashboard shows the last known values, dimmed, when the station is offline)
-- **📊 Interactive Charts** — Chart.js temperature trends toggle between **12 Hours** and **7 Days**
-- **🚨 Smart Alert System** — Heat, Cold, Storm Warning, Rain Alert, Low Visibility banners
-- **📤 Data Export** — Download CSV reports of the last 7 days
-- **🔐 Secure API** — HTTPS POST with `x-api-key` authentication
-- **☁️ Cloud-Native** — Deployed on Render with PostgreSQL, gunicorn WSGI, and Procfile
-- **📱 Mobile Ready** — PWA meta tags for installable web app experience
-- **🔄 Auto Refresh** — Dashboard polls every 10s; charts refresh every 5 minutes
+The browser refreshes model data every 15 minutes. If the direct request fails, Flask retries through a bounded 64-entry, 15-minute process cache. Physical devices are checked every 10 seconds when online and every minute when disconnected. Virtual readings refresh every 10 seconds. Background tabs pause polling.
 
----
+Use the history selector to compare temperature, humidity and wind. The 12-hour chart uses hourly samples. Seven-day means include the current partial day and skip missing values. CSV exports contain the active source's hourly history. Use Print / Save PDF for a dashboard report.
+
+Condition alerts are simple thresholds (≤5 °C, ≥40 °C, wind ≥30 km/h and reported precipitation). Optional browser notifications require permission and an open dashboard. Simulated readings never send notifications. Consult official local warnings for safety decisions.
+
+City queries go to [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) using GeoNames. Selected coordinates go to Open-Meteo. The map uses [Leaflet](https://leafletjs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright). This educational deployment uses the [free noncommercial weather service](https://open-meteo.com/en/terms).
+
+## Run without hardware
+
+Install Python 3.11 or later and run these commands from the repository root.
+
+```sh
+python -m pip install -r requirements.txt
+python -m flask --app app run
+```
+
+Visit http://127.0.0.1:5000/dashboard. Run the backend suite with python -m unittest discover -s tests and the JavaScript suite with node --test tests/*.test.js.
 
 ## 🛠️ Hardware Specification
 
@@ -105,8 +121,8 @@ iot-weather-station/
 
 ### Prerequisites
 
-- Python 3.8+
-- PostgreSQL database (Render or local)
+- Python 3.11+
+- PostgreSQL only for storing hardware readings
 - ESP8266 (for hardware deployment)
 
 ### ESP8266 Hardware Setup
@@ -143,24 +159,9 @@ cp config.private.h.example config.private.h
 
 ---
 
-## 🌤️ Testing Without Hardware
+## Legacy demo rows
 
-Demo seeding is **off by default**. To use it, set `ENABLE_SEED=1` on the server, then call it from your terminal (never paste your API key into a browser console or a URL):
-
-```bash
-# 7 days of demo history + one fresh reading
-curl -X POST -H "x-api-key: $API_KEY" "https://YOUR-APP.onrender.com/api/seed?days=7"
-
-# keep the dashboard "Online" with a fresh reading every 30 s
-while true; do curl -s -X POST -H "x-api-key: $API_KEY" "https://YOUR-APP.onrender.com/api/seed?live=1"; sleep 30; done
-
-# remove every demo row
-curl -X DELETE -H "x-api-key: $API_KEY" "https://YOUR-APP.onrender.com/api/seed"
-```
-
-Demo rows are tagged `DEMO-SIM`, and the dashboard shows a **DEMO DATA** badge while the newest reading is a demo one. Turn `ENABLE_SEED` off again when the real station is running.
-
----
+Leave ENABLE_SEED disabled. The virtual mode needs no seeding. Older DEMO-SIM records can appear in legacy database exports and /api/latest. The hybrid hardware endpoint selects only GPCA-STATION-01.
 
 ## ☁️ Deployment (Render)
 
@@ -169,8 +170,8 @@ Demo rows are tagged `DEMO-SIM`, and the dashboard shows a **DEMO DATA** badge w
 
    | Variable | Required | Purpose |
    |---|---|---|
-   | `DATABASE_URL` | yes | PostgreSQL connection string |
-   | `API_KEY` | yes | Shared secret the ESP8266 sends in `x-api-key` |
+   | `DATABASE_URL` | hardware only | PostgreSQL connection string |
+   | `API_KEY` | hardware only | Shared secret the ESP8266 sends in `x-api-key` |
    | `ENABLE_SEED` | no | `1` enables the demo-data endpoints |
    | `RETENTION_DAYS` | no | Delete readings older than this (default 90, `0` = keep forever) |
    | `VISIBILITY_ALERT_ENABLED` | no | `1` re-enables the light-based "Low Visibility" alert |
@@ -179,7 +180,7 @@ Demo rows are tagged `DEMO-SIM`, and the dashboard shows a **DEMO DATA** badge w
    web: gunicorn app:app --workers 1 --bind 0.0.0.0:${PORT:-8000}
    ```
 
-   Render's free tier sleeps after ~15 minutes without traffic. Point a free uptime monitor (e.g. UptimeRobot) at `/ping` so the first visitor is not stuck waiting for a cold start.
+   Render's free tier sleeps after ~15 minutes without traffic. The first visit after inactivity can take longer.
 4. Visit your Render URL and start monitoring
 
 ---

@@ -25,3 +25,9 @@ test('distinguish places by district',()=>{
     assert.equal(cityLabel({name:'Qazigund',admin2:district,country:'India'}),'Qazigund, '+district+', India');
   }
 });
+
+test('round the Qazigund provider means consistently at half tenths',()=>{
+  const at=Date.parse(hours[0].time);
+  assert.equal(temperatureEstimate(-0.6,[{time:hours[0].time,temp:1.9}],at).temp,0.7);
+  assert.equal(temperatureEstimate(-0.7,[{time:hours[0].time,temp:-0.2}],at).temp,-0.5);
+});

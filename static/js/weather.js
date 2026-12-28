@@ -15,7 +15,9 @@ function metAt(hours, target) {
 function temperatureEstimate(open, hours, target) {
   const met = metAt(hours, target);
   if (!met || !Number.isFinite(open)) return {temp:open};
-  return {temp:Number(((open+met.temp)/2).toFixed(1)), open, met:met.temp};
+  // Round the mean of the displayed tenths, including negative half-ties.
+  const sum = Math.round(open*10) + Math.round(met.temp*10);
+  return {temp:Math.sign(sum)*Math.round(Math.abs(sum)/2)/10, open, met:met.temp};
 }
 
 function metCurrent(hours, now=Date.now()) {

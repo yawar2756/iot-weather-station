@@ -66,28 +66,55 @@ function forecast(){
   el.replaceChildren();
   el.classList.toggle('empty',!model);
   if(!model){
-    el.textContent=fetching?'Loading forecast…':'Forecast unavailable. No forecast is generated from simulated readings.';
+    el.textContent=fetching?'Loading forecast…':'Forecast service unavailable. Retrying in 30 seconds.';
     return;
+  }
+  if(model.cached){
+    const label=document.createElement('span');
+    label.style.gridColumn='1/-1';
+    label.textContent='Saved forecast · '+model.time.replace('T',' ')+' · '+model.zone;
+    el.append(label);
   }
   model.days.forEach(({date,code,hi,lo,rain},i)=>{
     const day=document.createElement('div');
     day.className='day';
-    const label=i?new Date(date+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}):'Today';
+    const label=i||model.cached?new Date(date+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}):'Today';
     day.innerHTML='<b>'+label+'</b>'+icon(code)+'<strong>'+fmt(hi,'°')+' / '+fmt(lo,'°')+'</strong><span>'+description(code)+'</span><em>'+fmt(rain,'%')+' precip.</em>';
     el.append(day);
   });
+}
+// Try the server if the direct provider request fails or takes over three seconds.
+function withBackup(primary,backup){
+  let timer, secondary;
+  const fallback=()=>secondary??=backup();
+  const delayed=new Promise((resolve,reject)=>{
+    timer=setTimeout(()=>fallback().then(resolve,reject),3000);
+  });
+  return Promise.any([primary().catch(fallback),delayed]).finally(()=>clearTimeout(timer));
+}
+const recentModels=new Map();
+function recent(key){
+  const saved=recentModels.get(key);
+  return saved && Date.now()-saved.savedAt < 3600000 ? {...saved,cached:true} : null;
 }
 async function loadModel(){
   const id=++forecastId, {lat,lon}=place;
   fetching=true;
   nextModel=Date.now()+900000;
-  if(!model) forecast();
+  if(!model)forecast();
+  $('retry').hidden=true;
   try{
     const query=new URLSearchParams({latitude:lat,longitude:lon,...params});
-    const raw=await json(endpoint+'?'+query).catch(()=>json('/api/outlook?lat='+lat+'&lon='+lon,7500));
-    if(id===forecastId) model=parseModel(raw);
+    const result=await withBackup(
+      ()=>json(endpoint+'?'+query,13000).then(parseModel),
+      ()=>json('/api/outlook?lat='+lat+'&lon='+lon,9500).then(parseModel)
+    );
+    if(id!==forecastId)return;
+    model={...result,savedAt:Date.now()};
+    recentModels.set(lat+','+lon,model);
+    if(recentModels.size>12)recentModels.delete(recentModels.keys().next().value);
   } catch {
-    if(id===forecastId){model=null;nextModel=Date.now()+120000}
+    if(id===forecastId){model=recent(lat+','+lon);nextModel=Date.now()+30000}
   } finally {
     if(id===forecastId){fetching=false;forecast();render();poll()}
   }
@@ -184,7 +211,10 @@ function render(){
     key==='hardware'?'Live campus readings · checked every 10 seconds. Forecast from Open-Meteo.':
     mode==='hardware'?'No fresh hardware readings. Select Auto to continue without a device.':
     fetching?'Loading local weather…':'No readings available. Retrying automatically.';
-  $('source').textContent=names[key]||'No current source';
+  $('retry').hidden=fetching || !!(model&&!model.cached);
+  if(key==='model'&&model.cached)$('notice').textContent='Showing saved weather from '+model.time.replace('T',' ')+' · '+model.zone+'. Retrying automatically.';
+  if(mode==='model'&&!model&&!fetching)$('notice').textContent='Could not reach the weather service for this location.';
+  $('source').textContent=selected?.cached?'Saved weather model':names[key]||'No current source';
   $('feed').textContent=sources[key]||'—';
   $('temp').textContent=fmt(t,'°C');$('humidity').textContent=fmt(h,'%');$('wind').textContent=fmt(w,' km/h');
   $('condition').textContent=selected?.rain||'—';
@@ -198,7 +228,7 @@ function render(){
     label.textContent=place.name+' · '+fmt(t,'°C')+' · '+(names[key]||'Unavailable');
     pin.bindPopup(label,{autoPan:false,closeButton:false}).openPopup();
   }
-  alerts(selected);draw();
+  alerts(selected?.cached?null:selected);draw();
 }
 function draw(){
   const k=$('metric').selectedIndex, unit=units[k];
@@ -262,6 +292,7 @@ document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{
 });
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
 $('home').onclick=()=>locate(campus,'auto');
+$('retry').onclick=()=>{if(!fetching)loadModel()};
 const results=$('results');
 $('search').onsubmit=async e=>{
   e.preventDefault();
@@ -270,7 +301,10 @@ $('search').onsubmit=async e=>{
   const id=++searchId;
   results.hidden=false;results.textContent='Finding cities…';
   try{
-    const data=await json('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:6,language:'en'}));
+    const data=await withBackup(
+      ()=>json('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:6,language:'en'}),13000),
+      ()=>json('/api/places?'+new URLSearchParams({name:q}),9000)
+    );
     if(id!==searchId)return;
     results.textContent=data.results?.length?'':'No matches. Try another name or use the map.';
     for(const city of data.results||[]){
@@ -298,7 +332,7 @@ document.addEventListener('DOMContentLoaded',createMap);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
   if(Date.now()>=nextStation)station=null;
-  if(Date.now()>=nextModel)model=null;
+  if(Date.now()>=nextModel)model=recent(place.lat+','+place.lon);
   if(Date.now()>=nextVirtual)virtual=null;
   poll();render();
 });

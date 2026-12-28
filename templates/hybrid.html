@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/static/css/hybrid.css">
 <link rel="stylesheet" href="/static/css/sky.css">
 <script defer src="/static/js/sky.js"></script>
-<script defer src="/static/js/hybrid.js?v=8"></script>
+<script defer src="/static/js/hybrid.js?v=9"></script>
 <script defer src="/static/leaflet/leaflet.js"></script>
 </head>
 <body>
@@ -29,6 +29,7 @@
 <button data-mode="auto" aria-pressed="true">Auto</button><button data-mode="model" aria-pressed="false">Weather API</button><button data-mode="virtual" aria-pressed="false">Virtual IoT</button><button data-mode="hardware" aria-pressed="false">Hardware</button>
 </div></div>
 <p id="notice" role="status">Checking the campus station and Open-Meteo…</p>
+<button id="retry" hidden style="margin-bottom:16px">Retry weather</button>
 <div class="grid">
 <section class="scene">
 {% include "mountains.html" %}

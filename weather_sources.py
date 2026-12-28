@@ -29,6 +29,16 @@ def outlook(lat, lon, bucket):
     return data
 
 
+@lru_cache(maxsize=128)
+def places(name, day):
+    query = urlencode(dict(name=name, count=6, language="en"))
+    with urlopen("https://geocoding-api.open-meteo.com/v1/search?" + query, timeout=6) as response:
+        data = json.loads(response.read(100000))
+    if not isinstance(data, dict) or not isinstance(data.get("results", []), list):
+        raise ValueError("Invalid location response")
+    return data
+
+
 def sample(moment):
     """Stable for each ten-second interval, with correlated daily cycles."""
     seed = int(moment.timestamp()) // 10
@@ -58,6 +68,16 @@ def register_sources(app, db_cursor, device, timeout, configured):
         response = jsonify(virtual(datetime.now(IST)))
         response.headers["Cache-Control"] = "public, max-age=5"
         return response
+
+    @app.get("/api/places")
+    def city_search():
+        name = request.args.get("name", "").strip()
+        if not 2 <= len(name) <= 80:
+            return jsonify(error="Enter a city name"), 400
+        try:
+            return jsonify(places(name, int(time.time()) // 86400))
+        except (OSError, ValueError):
+            return jsonify(error="City search unavailable"), 503
 
     @app.get("/api/outlook")
     def forecast():

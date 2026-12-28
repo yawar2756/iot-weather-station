@@ -40,6 +40,14 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(data['history'][-1][0], '2026-01-02T03:00')
         self.assertTrue(all(0 <= h <= 100 and w >= 0 for _, _, h, w in data['history']))
 
+    @patch('weather_sources.urlopen')
+    def test_city_backup(self, fetch):
+        fetch.return_value.__enter__.return_value.read.return_value = b'{"results":[{"name":"Qazigund"}]}'
+        self.assertEqual(self.client.get('/api/places?name=Qazigund').json['results'][0]['name'], 'Qazigund')
+        self.assertEqual(self.client.get('/api/places?name=a').status_code, 400)
+        fetch.side_effect = TimeoutError()
+        self.assertEqual(self.client.get('/api/places?name=Nitte').status_code, 503)
+
     def test_coordinates(self):
         for query in ('', '?lat=nan&lon=0', '?lat=91&lon=-1', '?lat=0&lon=181'):
             self.assertEqual(self.client.get('/api/outlook'+query).status_code, 400)

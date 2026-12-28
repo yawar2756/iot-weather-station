@@ -12,14 +12,6 @@ function metAt(hours, target) {
   return {...before, temp};
 }
 
-function temperatureEstimate(open, hours, target) {
-  const met = metAt(hours, target);
-  if (!met || !Number.isFinite(open)) return {temp:open};
-  // Round the mean of the displayed tenths, including negative half-ties.
-  const sum = Math.round(open*10) + Math.round(met.temp*10);
-  return {temp:Math.sign(sum)*Math.round(Math.abs(sum)/2)/10, open, met:met.temp};
-}
-
 function ensembleTemperature(hourly, target) {
   if (!Array.isArray(hourly?.time)) return null;
   const fields = [
@@ -35,6 +27,38 @@ function ensembleTemperature(hourly, target) {
   if (!models.every(([, value]) => Number.isFinite(value))) return null;
   const median = models.map(([, value]) => value).sort((a,b) => a-b)[1];
   return {temp:Number(median.toFixed(1)), models};
+}
+
+function selectTemperature(hourly, hours, open, target) {
+  const ensemble = ensembleTemperature(hourly,target);
+  if (ensemble) return {...ensemble, provider:'ensemble'};
+  const met = metAt(hours,target);
+  if (met) return {temp:Number(met.temp.toFixed(1)), provider:'MET Norway'};
+  return Number.isFinite(open) ? {temp:open, provider:'Open-Meteo Best Match'} : null;
+}
+
+function withBackup(primary,backup){
+  let timer, secondary;
+  const fallback=()=>secondary??=backup();
+  const delayed=new Promise((resolve,reject)=>{
+    timer=setTimeout(()=>fallback().then(resolve,reject),3000);
+  });
+  return Promise.any([primary().catch(fallback),delayed]).finally(()=>clearTimeout(timer));
+}
+
+function loadTemperatureGuidance(lat,lon,read,target){
+  const coords=new URLSearchParams({lat,lon});
+  const query=new URLSearchParams({latitude:lat,longitude:lon,timezone:'GMT',
+    hourly:'temperature_2m',past_hours:2,forecast_hours:3,
+    models:'ecmwf_ifs025,gfs_seamless,icon_seamless'});
+  function validate(hourly){
+    if(!ensembleTemperature(hourly,target))throw Error('Incomplete temperature guidance');
+    return hourly;
+  }
+  return withBackup(
+    ()=>read('https://api.open-meteo.com/v1/forecast?'+query).then(data=>validate(data.hourly)),
+    ()=>read('/api/temperature?'+coords).then(validate)
+  );
 }
 
 function metCurrent(hours, now=Date.now()) {
@@ -56,4 +80,4 @@ function cityLabel(city) {
   return [...new Set(parts)].join(', ');
 }
 
-if (typeof module !== 'undefined') module.exports={temperatureEstimate,metCurrent,cityLabel,ensembleTemperature};
+if (typeof module !== 'undefined') module.exports={selectTemperature,loadTemperatureGuidance,metCurrent,cityLabel,ensembleTemperature};

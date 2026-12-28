@@ -67,8 +67,8 @@ function forecast(){
   const el=$('forecast');
   el.replaceChildren();
   el.classList.toggle('empty',!model?.days.length);
-  if(model?.metOnly){
-    el.textContent='Open-Meteo forecast unavailable. Retrying in 30 seconds.';
+  if(model && !model.days.length){
+    el.textContent='Open-Meteo forecast unavailable. Retrying automatically.';
     return;
   }
   if(!model){
@@ -89,15 +89,6 @@ function forecast(){
     el.append(day);
   });
 }
-// Try the server if the direct provider request fails or takes over three seconds.
-function withBackup(primary,backup){
-  let timer, secondary;
-  const fallback=()=>secondary??=backup();
-  const delayed=new Promise((resolve,reject)=>{
-    timer=setTimeout(()=>fallback().then(resolve,reject),3000);
-  });
-  return Promise.any([primary().catch(fallback),delayed]).finally(()=>clearTimeout(timer));
-}
 const recentModels=new Map();
 function recent(key){
   const saved=recentModels.get(key);
@@ -111,7 +102,9 @@ async function loadModel(){
   $('retry').hidden=true;
   try{
     const query=new URLSearchParams({latitude:lat,longitude:lon,...params});
-    const guidance=json('/api/temperature?lat='+lat+'&lon='+lon,7500).catch(()=>null);
+    const now=Date.now();
+    const quarter=Math.floor(now/900000)*900000;
+    const guidance=loadTemperatureGuidance(lat,lon,url=>json(url,7000),quarter).catch(()=>null);
     const met=json('/api/met?lat='+lat+'&lon='+lon,7000).then(data=>data.hours).catch(()=>null);
     const open=withBackup(
       ()=>json(endpoint+'?'+query,13000).then(parseModel),
@@ -119,17 +112,23 @@ async function loadModel(){
     ).catch(()=>null);
     const [primary,hours,temperature]=await Promise.all([open,met,guidance]);
     if(id!==forecastId)return;
-    const result=primary || metCurrent(hours);
+    const fallback=metCurrent(hours,now);
+    const target=primary?.epoch ?? quarter;
+    const estimate=selectTemperature(temperature,hours,primary?.values[0],target);
+    const result=primary || fallback || (estimate && {
+      source:'model',time:new Date(target).toISOString().slice(0,16),zone:'UTC',
+      history:[],days:[],values:[estimate.temp,null,null]
+    });
     if(!result)throw Error('No current data');
-    if(primary){
-      const estimate=ensembleTemperature(temperature,primary.epoch) ||
-        temperatureEstimate(primary.values[0],hours,primary.epoch);
+    if(estimate){
       result.estimate=estimate;
       result.values[0]=estimate.temp;
-    }else{
-      result.rain=description(result.code);
-      nextModel=Date.now()+30000;
+      if(!primary && fallback && (estimate.models || estimate.provider==='MET Norway')){
+        result.time=new Date(target).toISOString().slice(0,16);
+      }
     }
+    if(!primary)result.rain=description(result.code);
+    if(!primary || !estimate?.models)nextModel=Date.now()+120000;
     model={...result,savedAt:Date.now()};
     recentModels.set(lat+','+lon,model);
     if(recentModels.size>12)recentModels.delete(recentModels.keys().next().value);
@@ -269,25 +268,23 @@ function render(){
     fetching?'Loading local weather…':'No readings available. Retrying automatically.';
   renderObservation();
   const ensemble=key==='model' && model.estimate?.models;
-  const blended=key==='model' && Number.isFinite(model.estimate?.met);
+  const provider=key==='model' && (model.estimate?.provider || (model.metOnly?'MET Norway':'Open-Meteo Best Match'));
   if(ensemble){
+    const conditions=model.metOnly?'MET Norway':model.days.length?'Open-Meteo Best Match':null;
     $('notice').textContent='Temperature median · '+ensemble.map(([name,value])=>name+' '+fmt(value,'°C')).join(' · ')+
-      '. Other conditions from Open-Meteo Best Match.';
-  }else if(blended){
-    const {open,met}=model.estimate;
-    $('notice').textContent='Temperature average · Open-Meteo '+fmt(open,'°C')+' + MET Norway '+fmt(met,'°C')+
-      (Math.abs(open-met)>=3?' · Models differ by '+fmt(Math.abs(open-met),'°C'):'')+'. Other conditions from Open-Meteo.';
-  }else if(key==='model'&&model.metOnly){
-    $('notice').textContent='MET Norway hourly estimate · Open-Meteo unavailable. Retrying automatically.';
+      (conditions?'. Other conditions from '+conditions+'.':'. Other conditions are temporarily unavailable.');
+  }else if(provider){
+    $('notice').textContent='Temperature from '+provider+' · Three-model guidance unavailable. Retrying automatically.'+
+      (provider==='MET Norway'&&!model.metOnly?' Other conditions from Open-Meteo Best Match.':'');
   }
-  $('retry').hidden=fetching || !!(model&&!model.cached&&!model.metOnly);
+  $('retry').hidden=fetching || !!(model&&!model.cached&&ensemble&&model.days.length);
   if(key==='model'&&model.cached)$('notice').textContent='Showing saved weather from '+model.time.replace('T',' ')+' · '+model.zone+'. Retrying automatically.';
   if(mode==='model'&&!model&&!fetching)$('notice').textContent='Could not reach the weather service for this location.';
   $('source').textContent=selected?.cached?'Saved weather model':names[key]||'No current source';
-  $('feed').textContent=ensemble?'Three-model temperature':blended?'Open-Meteo + MET Norway':selected?.metOnly?'MET Norway':sources[key]||'—';
+  $('feed').textContent=ensemble?'Three-model temperature':provider||sources[key]||'—';
   $('temp').textContent=fmt(t,'°C');$('humidity').textContent=fmt(h,'%');$('wind').textContent=fmt(w,' km/h');
   $('condition').textContent=selected?.rain||'—';
-  $('extra-label').textContent=key==='model'?((ensemble||blended)?'Feels like (Open-Meteo)':'Feels like'):'Light level';
+  $('extra-label').textContent=key==='model'?((ensemble||provider==='MET Norway')&&model.days.length?'Feels like (Open-Meteo)':'Feels like'):'Light level';
   $('extra').textContent=key==='model'?fmt(selected.apparent,'°C'):fmt(selected?.light,'%');
   $('stamp').textContent=selected?selected.time.slice(0,16).replace('T',' ')+' · '+(selected.zone||'IST')+
     (selected.direction!=null?' · '+(key==='model'?fmt(selected.direction,'°'):selected.direction):''):'';

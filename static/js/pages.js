@@ -23,29 +23,35 @@
         if(!response.ok)throw Error('Unavailable');
         return response.json();
       };
+      const quarter=Math.floor(Date.now()/900000)*900000;
       const [raw,met,guidance]=await Promise.all([
         read('https://api.open-meteo.com/v1/forecast?'+params).catch(()=>null),
         read('/api/met?lat=33.73068&lon=75.15418').catch(()=>null),
-        read('/api/temperature?lat=33.73068&lon=75.15418').catch(()=>null)
+        loadTemperatureGuidance(33.73068,75.15418,read,quarter).catch(()=>null)
       ]);
       const fallback=metCurrent(met?.hours);
       const current=raw?.current;
       const useOpen=Number.isFinite(current?.temperature_2m);
-      if(!useOpen&&!fallback)throw Error('No readings');
-      const time=useOpen?current.time:new Date(Date.parse(fallback.time+'Z')+19800000).toISOString().slice(0,16);
+      if(!useOpen&&!fallback&&!guidance)throw Error('No readings');
+      let time=useOpen?current.time:new Date(quarter+19800000).toISOString().slice(0,16);
       const target=Date.parse(time+'+05:30');
-      const estimate=useOpen?(ensembleTemperature(guidance,target) || temperatureEstimate(current.temperature_2m,met?.hours,target)):{temp:fallback.values[0]};
-      const t=estimate.temp, h=useOpen?current.relative_humidity_2m:fallback.values[1];
-      const w=useOpen?current.wind_speed_10m:Number(fallback.values[2]?.toFixed(1));
+      let estimate=selectTemperature(guidance,met?.hours,current?.temperature_2m,target);
+      if(!estimate && fallback){
+        estimate={temp:fallback.values[0],provider:'MET Norway'};
+        time=new Date(Date.parse(fallback.time+'Z')+19800000).toISOString().slice(0,16);
+      }
+      if(!estimate)throw Error('No temperature');
+      const t=estimate.temp, h=useOpen?current.relative_humidity_2m:fallback?.values[1];
+      const w=useOpen?current.wind_speed_10m:Number(fallback?.values[2]?.toFixed(1));
       const stamp = Date.parse(time + '+05:30');
-      if (![t,h,w,stamp].every(Number.isFinite) || Math.abs(Date.now()-stamp)>3600000) throw Error('Missing or outdated values');
-      updateWeatherSky({code:useOpen?current.weather_code:fallback.code,day:useOpen?current.is_day:fallback.day,speed:w,time});
-      refreshAt = Date.now()+900000;
+      if (![t,stamp].every(Number.isFinite) || Math.abs(Date.now()-stamp)>3600000) throw Error('Missing or outdated values');
+      updateWeatherSky({code:useOpen?current.weather_code:fallback?.code,day:useOpen?current.is_day:fallback?.day,speed:w,time});
+      refreshAt = Date.now()+(estimate.models?900000:120000);
       if (!snapshot) return;
-      document.getElementById('local-source').textContent=estimate.models?'Three-model temperature ↗':Number.isFinite(estimate.met)?'Two-model temperature ↗':useOpen?'Open-Meteo ↗':'MET Norway ↗';
+      document.getElementById('local-source').textContent=estimate.models?'Three-model temperature ↗':estimate.provider+' ↗';
       document.getElementById('local-temp').textContent = t + '°C';
-      document.getElementById('local-rh').textContent = h + '%';
-      document.getElementById('local-wind').textContent = w + ' km/h';
+      document.getElementById('local-rh').textContent = Number.isFinite(h)?h+'%':'—';
+      document.getElementById('local-wind').textContent = Number.isFinite(w)?w+' km/h':'—';
       const label = document.getElementById('local-time');
       label.dateTime = time + '+05:30';
       label.textContent = time.slice(11,16) + ' IST';

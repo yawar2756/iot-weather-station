@@ -20,6 +20,23 @@ function temperatureEstimate(open, hours, target) {
   return {temp:Math.sign(sum)*Math.round(Math.abs(sum)/2)/10, open, met:met.temp};
 }
 
+function ensembleTemperature(hourly, target) {
+  if (!Array.isArray(hourly?.time)) return null;
+  const fields = [
+    ['ECMWF', 'temperature_2m_ecmwf_ifs025'],
+    ['NOAA GFS', 'temperature_2m_gfs_seamless'],
+    ['DWD ICON', 'temperature_2m_icon_seamless']
+  ];
+  const models = fields.map(([name, key]) => {
+    const rows = hourly.time.map((time,index) => ({time:time+'Z',temp:hourly[key]?.[index]}));
+    const value = metAt(rows,target)?.temp;
+    return [name, value];
+  });
+  if (!models.every(([, value]) => Number.isFinite(value))) return null;
+  const median = models.map(([, value]) => value).sort((a,b) => a-b)[1];
+  return {temp:Number(median.toFixed(1)), models};
+}
+
 function metCurrent(hours, now=Date.now()) {
   const row = hours?.find(r => Date.parse(r.time) <= now && now-Date.parse(r.time)<3600000);
   if (!row || !Number.isFinite(row.temp)) return null;
@@ -39,4 +56,4 @@ function cityLabel(city) {
   return [...new Set(parts)].join(', ');
 }
 
-if (typeof module !== 'undefined') module.exports={temperatureEstimate,metCurrent,cityLabel};
+if (typeof module !== 'undefined') module.exports={temperatureEstimate,metCurrent,cityLabel,ensembleTemperature};

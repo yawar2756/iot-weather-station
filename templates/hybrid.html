@@ -12,9 +12,9 @@
 <link rel="stylesheet" href="/static/leaflet/leaflet.css">
 <link rel="stylesheet" href="/static/css/hybrid.css">
 <link rel="stylesheet" href="/static/css/sky.css">
-<script defer src="/static/js/weather.js?v=11"></script>
+<script defer src="/static/js/weather.js?v=12"></script>
 <script defer src="/static/js/sky.js"></script>
-<script defer src="/static/js/hybrid.js?v=10"></script>
+<script defer src="/static/js/hybrid.js?v=12"></script>
 <script defer src="/static/leaflet/leaflet.js"></script>
 </head>
 <body>
@@ -40,6 +40,7 @@
 <section class="panel health">
 <h2>Station health</h2>
 <dl><div><dt>Campus ESP8266</dt><dd id="health">Checking</dd></div><div><dt>Last signal</dt><dd id="last">—</dd></div><div><dt>Data source</dt><dd id="feed">—</dd></div></dl>
+<div class="alert" id="regional-weather" hidden><h3>Nearby station observation</h3><p id="regional-reading"></p><a href="https://aviationweather.gov/data/metar/?id=VISR">Airport report ↗</a></div>
 <div class="alert"><h3>Condition alerts</h3><p id="alerts">Waiting for readings</p><button id="notify" hidden>Enable notifications</button><small id="notify-status"></small></div>
 </section>
 </div>

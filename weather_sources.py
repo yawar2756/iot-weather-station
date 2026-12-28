@@ -74,6 +74,33 @@ def met_hours(lat, lon):
     return expires, rows
 
 
+TEMPERATURE_MODELS = ("ecmwf_ifs025", "gfs_seamless", "icon_seamless")
+AVIATION = "https://aviationweather.gov/api/data/metar?ids=VISR&format=json"
+
+
+@lru_cache(maxsize=128)
+def guidance(lat, lon, bucket):
+    params = dict(latitude=lat, longitude=lon, hourly="temperature_2m", past_hours=2, forecast_hours=3,
+                  models=",".join(TEMPERATURE_MODELS), timezone="GMT")
+    with urlopen(METEO + "?" + urlencode(params), timeout=5) as response:
+        return json.loads(response.read(16000))["hourly"]
+
+
+@lru_cache(maxsize=4)
+def airport_observation(bucket):
+    with urlopen(AVIATION, timeout=4) as response:
+        reports = json.loads(response.read(24000))
+    cutoff = time.time()
+    for report in reports:
+        stamp, temp = report.get("obsTime"), report.get("temp")
+        if (report.get("icaoId") == "VISR" and isinstance(stamp, (int, float))
+                and 0 <= cutoff - stamp <= 7200 and isinstance(temp, (int, float))
+                and -95 <= temp <= 65):
+            return dict(station="Srinagar Airport (VISR)", time=stamp, temp=temp,
+                        lat=33.987, lon=74.774)
+    return None
+
+
 def sample(moment):
     """Stable for each ten-second interval, with correlated daily cycles."""
     seed = int(moment.timestamp()) // 10
@@ -113,6 +140,26 @@ def register_sources(app, db_cursor, device, timeout, configured):
             return jsonify(places(name, int(time.time()) // 86400))
         except (OSError, ValueError):
             return jsonify(error="City search unavailable"), 503
+
+    @app.get("/api/temperature")
+    def temperature_guidance():
+        lat = request.args.get("lat", type=float)
+        lon = request.args.get("lon", type=float)
+        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return jsonify(error="Valid lat and lon are required"), 400
+        try:
+            return jsonify(guidance(round(lat, 4), round(lon, 4), int(time.time()) // 900))
+        except (OSError, ValueError, KeyError, TypeError):
+            return jsonify(error="Temperature guidance unavailable"), 503
+
+    @app.get("/api/regional-observation")
+    def regional_observation():
+        try:
+            response = jsonify(observation=airport_observation(int(time.time()) // 300))
+            response.headers["Cache-Control"] = "public, max-age=120"
+            return response
+        except (OSError, ValueError, TypeError, AttributeError):
+            return jsonify(observation=None), 503
 
     @app.get("/api/met")
     def met_forecast():

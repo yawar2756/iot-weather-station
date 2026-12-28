@@ -40,7 +40,7 @@
 </section>
 </div>
 <section class="panel credits" id="sources"><h2>Data sources &amp; alerts</h2>
-<p>Current temperature averages two estimates for the same time. We interpolate hourly <a href="https://api.met.no/">MET Norway</a> temperatures (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) to match Open-Meteo. When only one source is available, we show its estimate. Local conditions can differ from either model.</p>
+<p>Current temperature uses the median of ECMWF, NOAA GFS and DWD ICON estimates at the same time. When an estimate is missing, the dashboard can fall back to Open-Meteo Best Match and <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Recent <a href="https://aviationweather.gov/data/api/">Srinagar Airport observations</a> are shown with their distance and time.</p>
 <p><a href="https://open-meteo.com/">Open-Meteo</a> provides weather estimates and forecasts. City search uses <a href="https://www.geonames.org/">GeoNames</a>, and the map uses <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Dashboard alerts use simple thresholds and are not official weather warnings.</p>
 </section>
 {% endblock %}

@@ -81,3 +81,22 @@ class HybridTests(unittest.TestCase):
         for call in cur.execute.call_args_list:
             self.assertIn('device = %s',call.args[0])
             self.assertEqual(call.args[1], ('GPCA-STATION-01',))
+
+    @patch('weather_sources.urlopen')
+    def test_met(self, fetch):
+        from weather_sources import met_cache
+        met_cache.clear()
+        self.addCleanup(met_cache.clear)
+        response = fetch.return_value.__enter__.return_value
+        response.headers = {}
+        response.read.return_value = b'{"properties":{"timeseries":[{"time":"2026-12-28T06:00:00Z","data":{"instant":{"details":{"air_temperature":0,"wind_speed":2}}}}]}}'
+        for _ in range(2):
+            data = self.client.get('/api/met?lat=33.63828&lon=75.14261').json
+            self.assertEqual(data['hours'][0]['temp'], 0)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertIn('lat=33.6383&lon=75.1426', fetch.call_args.args[0].full_url)
+        self.assertEqual(self.client.get('/api/met?lat=nan&lon=0').status_code, 400)
+        response.read.return_value = b'{}'
+        self.assertEqual(self.client.get('/api/met?lat=0&lon=1').status_code, 503)
+        fetch.side_effect = TimeoutError()
+        self.assertEqual(self.client.get('/api/met?lat=0&lon=2').status_code, 503)

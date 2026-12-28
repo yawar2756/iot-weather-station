@@ -23,7 +23,7 @@ The dashboard works without a board, database or write key. Choose a source abov
 
 | Mode | What you see |
 |---|---|
-| Auto | The GPCA device if it reported in the last 35 seconds, then Open-Meteo for Anantnag, then a labeled simulation during an outage |
+| Auto | The GPCA device if it reported in the last 35 seconds, then weather models for Anantnag, then a labeled simulation during an outage |
 | Weather API | Modeled weather for a searched city or a point selected on the map |
 | Virtual IoT | Simulated temperature, humidity, wind, day/night and rain for a virtual ESP8266 in Anantnag |
 | Hardware | Only fresh readings from GPCA-STATION-01. Offline status and the last signal remain visible when available. |
@@ -37,6 +37,7 @@ Selecting Auto, Hardware or Virtual IoT returns to Anantnag. The seven-day forec
 | /api/station | Physical sensor status, last signal, age in seconds and readings when available |
 | /api/station?history=1 | Also includes hourly aggregates for the same device over the last seven days |
 | /api/virtual | Simulated values and 168 hourly samples generated without writing to PostgreSQL |
+| /api/met?lat=33.73068&lon=75.15418 | MET Norway hourly estimates, UTC timestamps, Celsius and m/s. |
 | /api/outlook?lat=33.73068&lon=75.15418 | Open-Meteo current, hourly and daily JSON. Invalid coordinates return 400. Provider errors return 503. |
 
 Station and simulation responses use the same order for values (°C, humidity %, wind km/h). History rows begin with the local timestamp in IST. Null means unavailable. A hardware status other than online excludes the reading from current conditions. The original database APIs below remain available for firmware clients and diagnostics.
@@ -47,7 +48,7 @@ Use the history selector to compare temperature, humidity and wind. The 12-hour 
 
 Condition alerts are simple thresholds (≤5 °C, ≥40 °C, wind ≥30 km/h and reported precipitation). Optional browser notifications require permission and an open dashboard. Simulated readings never send notifications. Consult official local warnings for safety decisions.
 
-City queries go to [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) using GeoNames. Selected coordinates go to Open-Meteo. The map uses [Leaflet](https://leafletjs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright). This educational deployment uses the [free noncommercial weather service](https://open-meteo.com/en/terms).
+City queries go to [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) using GeoNames. Selected coordinates go to Open-Meteo and, rounded to four decimals via Flask, [MET Norway](https://api.met.no/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Current air temperature averages Open-Meteo and linearly interpolated MET Norway values at the same instant when both are available. Other metrics, history and forecasts use Open-Meteo. During an Open-Meteo outage the dashboard can show MET Norway hourly conditions alone. No improvement in accuracy is guaranteed. The map uses [Leaflet](https://leafletjs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright). This educational deployment uses the [free noncommercial weather service](https://open-meteo.com/en/terms).
 
 ## Run without hardware
 

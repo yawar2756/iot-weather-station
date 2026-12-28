@@ -6,7 +6,9 @@ import math
 import random
 import time
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from email.utils import parsedate_to_datetime
+from collections import OrderedDict
 
 from flask import jsonify, request
 
@@ -37,6 +39,39 @@ def places(name, day):
     if not isinstance(data, dict) or not isinstance(data.get("results", []), list):
         raise ValueError("Invalid location response")
     return data
+
+
+MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+MET_AGENT = "GPCAWeather/1.0 (https://github.com/yawar2756/iot-weather-station)"
+met_cache = OrderedDict()
+
+
+def met_hours(lat, lon):
+    key = (round(lat, 4), round(lon, 4))
+    now = time.time()
+    expires, rows = met_cache.get(key, (0, None))
+    if expires > now:
+        return expires, rows
+    url = MET_URL + "?" + urlencode(dict(lat=key[0], lon=key[1]))
+    with urlopen(Request(url, headers={"User-Agent": MET_AGENT}), timeout=5) as response:
+        data = json.loads(response.read(500000))
+        expiry = response.headers.get("Expires")
+        expires = parsedate_to_datetime(expiry).timestamp() if expiry else now + 1800
+    rows = []
+    for point in data["properties"]["timeseries"][:12]:
+        details = point["data"]["instant"]["details"]
+        temp = details.get("air_temperature")
+        if not isinstance(temp, (float, int)) or not -95 <= temp <= 65:
+            continue
+        rows.append(dict(time=point["time"], temp=temp, humidity=details.get("relative_humidity"),
+                         wind=details.get("wind_speed"), direction=details.get("wind_from_direction"),
+                         symbol=point["data"].get("next_1_hours", {}).get("summary", {}).get("symbol_code", "")))
+    if not rows:
+        raise ValueError("Missing hourly temperatures")
+    met_cache[key] = (expires, rows)
+    if len(met_cache) > 256:
+        met_cache.popitem(last=False)
+    return expires, rows
 
 
 def sample(moment):
@@ -78,6 +113,20 @@ def register_sources(app, db_cursor, device, timeout, configured):
             return jsonify(places(name, int(time.time()) // 86400))
         except (OSError, ValueError):
             return jsonify(error="City search unavailable"), 503
+
+    @app.get("/api/met")
+    def met_forecast():
+        lat = request.args.get("lat", type=float)
+        lon = request.args.get("lon", type=float)
+        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return jsonify(error="Valid lat and lon are required"), 400
+        try:
+            expires, rows = met_hours(lat, lon)
+            response = jsonify(hours=rows)
+            response.headers["Cache-Control"] = f"public, max-age={max(0, int(expires-time.time()))}"
+            return response
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return jsonify(error="MET Norway unavailable"), 503
 
     @app.get("/api/outlook")
     def forecast():

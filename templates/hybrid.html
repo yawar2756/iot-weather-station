@@ -12,8 +12,9 @@
 <link rel="stylesheet" href="/static/leaflet/leaflet.css">
 <link rel="stylesheet" href="/static/css/hybrid.css">
 <link rel="stylesheet" href="/static/css/sky.css">
+<script defer src="/static/js/weather.js?v=10"></script>
 <script defer src="/static/js/sky.js"></script>
-<script defer src="/static/js/hybrid.js?v=9"></script>
+<script defer src="/static/js/hybrid.js?v=10"></script>
 <script defer src="/static/leaflet/leaflet.js"></script>
 </head>
 <body>
@@ -28,7 +29,7 @@
 <div class="modes" role="group" aria-label="Reading source">
 <button data-mode="auto" aria-pressed="true">Auto</button><button data-mode="model" aria-pressed="false">Weather API</button><button data-mode="virtual" aria-pressed="false">Virtual IoT</button><button data-mode="hardware" aria-pressed="false">Hardware</button>
 </div></div>
-<p id="notice" role="status">Checking the campus station and Open-Meteo…</p>
+<p id="notice" role="status">Checking the campus station and weather models…</p>
 <button id="retry" hidden style="margin-bottom:16px">Retry weather</button>
 <div class="grid">
 <section class="scene">
@@ -52,7 +53,7 @@
 </section>
 <section class="panel geography" id="geography"><div class="row"><h2>Weather map</h2><button id="home">Reset to GPCA</button></div>
 <div id="map" aria-label="Select a place on the map"></div>
-<p>Select a point for modeled weather or search for a city above.</p></section>
+<p>Select a point for local weather. <a href="/about#sources">Data sources ↗</a></p></section>
 </div>
 {% include "station_footer.html" %}
 </main>

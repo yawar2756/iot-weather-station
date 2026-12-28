@@ -15,7 +15,7 @@
 <div class="tiles steps">
 {% for number,label,caption,mode in [
 ('01','Campus sensor','Auto checks the campus ESP8266 first. A reading is current for 35 seconds after the server receives it.','hardware'),
-('02','Weather model','If the board is offline, the dashboard shows Open-Meteo estimates for Anantnag. The forecast also comes from Open-Meteo.','model'),
+('02','Weather model','If the board is offline, the dashboard estimates Anantnag’s temperature using Open-Meteo and MET Norway. Open-Meteo supplies the seven-day forecast.','model'),
 ('03','Virtual IoT','If both sources are unavailable, the virtual station generates labeled examples. The forecast stays empty.','virtual')] %}
 <section class="panel tile"><small>STEP {{ number }}</small><h3>{{ label }}</h3><p>{{ caption }}</p><a href="/dashboard?source={{ mode }}">{{ "Check sensor status" if mode=="hardware" else ("Explore modeled weather" if mode=="model" else "Try virtual IoT") }} →</a></section>
 {% endfor %}
@@ -39,7 +39,8 @@
 <a class="reference" href="https://github.com/yawar2756/iot-weather-station#hybrid-api">Full API reference ↗</a>
 </section>
 </div>
-<section class="panel credits"><h2>Data sources &amp; alerts</h2>
+<section class="panel credits" id="sources"><h2>Data sources &amp; alerts</h2>
+<p>Current temperature averages two estimates for the same time. We interpolate hourly <a href="https://api.met.no/">MET Norway</a> temperatures (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) to match Open-Meteo. When only one source is available, we show its estimate. Local conditions can differ from either model.</p>
 <p><a href="https://open-meteo.com/">Open-Meteo</a> provides weather estimates and forecasts. City search uses <a href="https://www.geonames.org/">GeoNames</a>, and the map uses <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Dashboard alerts use simple thresholds and are not official weather warnings.</p>
 </section>
 {% endblock %}

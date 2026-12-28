@@ -57,14 +57,18 @@ function parseModel(raw){
     return {date,code:d.weather_code[k],hi:d.temperature_2m_max[k],lo:d.temperature_2m_min[k],rain:d.precipitation_probability_max[k]};
   });
   if(days.length!==7 || !rows.length) throw Error('Incomplete history');
-  return {source:'model',time:c.time,zone:raw.timezone,history:rows,days,code:c.weather_code,day:c.is_day,
+  return {source:'model',time:c.time,epoch:Date.parse(c.time+'Z')-raw.utc_offset_seconds*1000,zone:raw.timezone,history:rows,days,code:c.weather_code,day:c.is_day,
     values:[c.temperature_2m,c.relative_humidity_2m,c.wind_speed_10m],
     apparent:c.apparent_temperature,direction:c.wind_direction_10m,rain:description(c.weather_code)};
 }
 function forecast(){
   const el=$('forecast');
   el.replaceChildren();
-  el.classList.toggle('empty',!model);
+  el.classList.toggle('empty',!model?.days.length);
+  if(model?.metOnly){
+    el.textContent='Open-Meteo forecast unavailable. Retrying in 30 seconds.';
+    return;
+  }
   if(!model){
     el.textContent=fetching?'Loading forecast…':'Forecast service unavailable. Retrying in 30 seconds.';
     return;
@@ -105,11 +109,23 @@ async function loadModel(){
   $('retry').hidden=true;
   try{
     const query=new URLSearchParams({latitude:lat,longitude:lon,...params});
-    const result=await withBackup(
+    const met=json('/api/met?lat='+lat+'&lon='+lon,7000).then(data=>data.hours).catch(()=>null);
+    const open=withBackup(
       ()=>json(endpoint+'?'+query,13000).then(parseModel),
       ()=>json('/api/outlook?lat='+lat+'&lon='+lon,9500).then(parseModel)
-    );
+    ).catch(()=>null);
+    const [primary,hours]=await Promise.all([open,met]);
     if(id!==forecastId)return;
+    const result=primary || metCurrent(hours);
+    if(!result)throw Error('No current data');
+    if(primary){
+      const estimate=temperatureEstimate(primary.values[0],hours,primary.epoch);
+      result.estimate=estimate;
+      result.values[0]=estimate.temp;
+    }else{
+      result.rain=description(result.code);
+      nextModel=Date.now()+30000;
+    }
     model={...result,savedAt:Date.now()};
     recentModels.set(lat+','+lon,model);
     if(recentModels.size>12)recentModels.delete(recentModels.keys().next().value);
@@ -156,7 +172,7 @@ function selectMode(next){
   }
 }
 function locate(location,next='model'){
-  place=location;mode=next;model=null;nextModel=0;
+  ++searchId;place=location;mode=next;model=null;nextModel=0;
   if(next==='hardware')nextStation=0;
   if(next==='virtual')nextVirtual=0;
   $('results').hidden=true;$('city').value='';
@@ -211,14 +227,22 @@ function render(){
     key==='hardware'?'Live campus readings · checked every 10 seconds. Forecast from Open-Meteo.':
     mode==='hardware'?'No fresh hardware readings. Select Auto to continue without a device.':
     fetching?'Loading local weather…':'No readings available. Retrying automatically.';
-  $('retry').hidden=fetching || !!(model&&!model.cached);
+  const blended=key==='model' && Number.isFinite(model.estimate?.met);
+  if(blended){
+    const {open,met}=model.estimate;
+    $('notice').textContent='Temperature average · Open-Meteo '+fmt(open,'°C')+' + MET Norway '+fmt(met,'°C')+
+      (Math.abs(open-met)>=3?' · Models differ by '+fmt(Math.abs(open-met),'°C'):'')+'. Other conditions from Open-Meteo.';
+  }else if(key==='model'&&model.metOnly){
+    $('notice').textContent='MET Norway hourly estimate · Open-Meteo unavailable. Retrying automatically.';
+  }
+  $('retry').hidden=fetching || !!(model&&!model.cached&&!model.metOnly);
   if(key==='model'&&model.cached)$('notice').textContent='Showing saved weather from '+model.time.replace('T',' ')+' · '+model.zone+'. Retrying automatically.';
   if(mode==='model'&&!model&&!fetching)$('notice').textContent='Could not reach the weather service for this location.';
   $('source').textContent=selected?.cached?'Saved weather model':names[key]||'No current source';
-  $('feed').textContent=sources[key]||'—';
+  $('feed').textContent=blended?'Open-Meteo + MET Norway':selected?.metOnly?'MET Norway':sources[key]||'—';
   $('temp').textContent=fmt(t,'°C');$('humidity').textContent=fmt(h,'%');$('wind').textContent=fmt(w,' km/h');
   $('condition').textContent=selected?.rain||'—';
-  $('extra-label').textContent=key==='model'?'Feels like':'Light level';
+  $('extra-label').textContent=key==='model'?(blended?'Feels like (Open-Meteo)':'Feels like'):'Light level';
   $('extra').textContent=key==='model'?fmt(selected.apparent,'°C'):fmt(selected?.light,'%');
   $('stamp').textContent=selected?selected.time.slice(0,16).replace('T',' ')+' · '+(selected.zone||'IST')+
     (selected.direction!=null?' · '+(key==='model'?fmt(selected.direction,'°'):selected.direction):''):'';
@@ -234,7 +258,7 @@ function draw(){
   const k=$('metric').selectedIndex, unit=units[k];
   const rows=selected?.history||[], chart=$('chart');
   $('csv').disabled=!rows.length;
-  $('history-label').textContent=(names[selected?.source]||'No source')+' · '+(hours===12?'Hourly':'Daily means');
+  $('history-label').textContent=(selected?.source==='model' && rows.length?'Open-Meteo':names[selected?.source]||'No source')+' · '+(hours===12?'Hourly':'Daily means');
   chart.replaceChildren();
   $('range-stats').textContent='';
   if(!rows.length){chart.textContent='No history available.';return}
@@ -309,8 +333,14 @@ $('search').onsubmit=async e=>{
     results.textContent=data.results?.length?'':'No matches. Try another name or use the map.';
     for(const city of data.results||[]){
       const b=document.createElement('button');b.type='button';
-      b.textContent=[city.name,city.admin1,city.country].filter(Boolean).join(', ');
-      b.onclick=()=>locate({name:b.textContent,lat:city.latitude,lon:city.longitude});
+      const name=cityLabel(city), lat=city.latitude, lon=city.longitude;
+      if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      b.textContent=name;
+      const detail=document.createElement('span');
+      detail.textContent=lat.toFixed(4)+'°, '+lon.toFixed(4)+'°'+
+        (Number.isFinite(city.elevation)?' · '+city.elevation+' m elevation':'');
+      b.append(detail);
+      b.onclick=()=>locate({name,lat,lon});
       results.append(b);
     }
   }catch{if(id===searchId)results.textContent='Search unavailable. Select a point on the map.'}

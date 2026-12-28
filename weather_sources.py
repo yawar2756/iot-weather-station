@@ -101,6 +101,29 @@ def airport_observation(bucket):
     return None
 
 
+IMD_SYNOPS = ("https://wis2box.imd.gov.in/oapi/collections/"
+              "urn:wmo:md:in-imd:surface-based-observations.synop/items")
+
+
+@lru_cache(maxsize=4)
+def qazi_observation(bucket):
+    query = urlencode(dict(f="json", limit=40, bbox="75.07,33.57,75.10,33.60",
+                           sortby="-reportTime"), safe=",")
+    with urlopen(IMD_SYNOPS + "?" + query, timeout=5) as response:
+        records = json.loads(response.read(100000))["features"]
+    for feature in records:
+        row = feature["properties"]
+        if (row.get("wigos_station_identifier") != "0-20000-0-42044"
+                or row.get("name") != "air_temperature" or row.get("units") != "Celsius"):
+            continue
+        stamp = datetime.fromisoformat(row["phenomenonTime"]).timestamp()
+        temp = row["value"]
+        if 0 <= time.time() - stamp <= 21600 and isinstance(temp, (int, float)) and -95 <= temp <= 65:
+            return dict(station="IMD Qazi Gund", time=stamp, temp=temp,
+                        lat=33.58333, lon=75.08333)
+    return None
+
+
 def sample(moment):
     """Stable for each ten-second interval, with correlated daily cycles."""
     seed = int(moment.timestamp()) // 10
@@ -151,6 +174,15 @@ def register_sources(app, db_cursor, device, timeout, configured):
             return jsonify(guidance(round(lat, 4), round(lon, 4), int(time.time()) // 900))
         except (OSError, ValueError, KeyError, TypeError):
             return jsonify(error="Temperature guidance unavailable"), 503
+
+    @app.get("/api/imd-observation")
+    def imd_observation():
+        try:
+            response = jsonify(observation=qazi_observation(int(time.time()) // 600))
+            response.headers["Cache-Control"] = "public, max-age=120"
+            return response
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return jsonify(observation=None), 503
 
     @app.get("/api/regional-observation")
     def regional_observation():

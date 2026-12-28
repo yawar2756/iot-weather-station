@@ -1,7 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const campus = {name:'Anantnag, India', lat:33.73068, lon:75.15418};
-let regionalObservation, observationRefresh=0;
+const stationObservations={};
+let observationRefresh=0;
 let place=campus, mode='auto', hours=12, selected, station, virtual, model, map, pin;
 const initialMode = new URLSearchParams(location.search).get('source');
 if (['virtual','hardware','model'].includes(initialMode)) mode=initialMode;
@@ -164,8 +165,11 @@ function poll(){
   if(!fetching && now>=nextModel)loadModel();
   if(nearSrinagar() && now>=observationRefresh){
     observationRefresh=now+300000;
-    json('/api/regional-observation',6000).then(data=>{regionalObservation=data.observation;renderObservation()})
-      .catch(()=>{renderObservation()});
+    for(const endpoint of ['imd-observation','regional-observation']){
+      json('/api/'+endpoint,7000)
+        .then(data=>{stationObservations[endpoint]=data.observation;renderObservation()})
+        .catch(()=>{renderObservation()});
+    }
   }
   if((mode==='virtual'||(mode==='auto'&&!model&&!fetching&&station?.status!=='online')) && now>=nextVirtual)loadVirtual();
 }
@@ -223,17 +227,30 @@ function nearSrinagar(){
   return Math.abs(place.lat-33.987)<0.85 && Math.abs(place.lon-74.774)<1;
 }
 function renderObservation(){
-  const el=$('regional-weather'), obs=regionalObservation;
-  const fresh=obs && Date.now()-obs.time*1000<=7200000 && Date.now()>=obs.time*1000;
-  el.hidden=!nearSrinagar() || !fresh;
-  if(el.hidden)return;
-  const radians=Math.PI/180;
-  const hav=Math.sin((place.lat-obs.lat)*radians/2)**2 +
-    Math.cos(place.lat*radians)*Math.cos(obs.lat*radians)*Math.sin((place.lon-obs.lon)*radians/2)**2;
-  const km=Math.round(12742*Math.asin(Math.sqrt(hav)));
-  const time=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(obs.time*1000);
-  $('regional-reading').textContent=obs.station+' · '+fmt(obs.temp,'°C')+' · '+time+' IST · '+km+' km away';
+  const container=$('regional-weather');
+  const readings=[
+    ['imd-reading',stationObservations['imd-observation'],21600000],
+    ['regional-reading',stationObservations['regional-observation'],7200000]
+  ];
+  container.hidden=true;
+  if(!nearSrinagar())return;
+  for(const [id,obs,maxAge] of readings){
+    const el=$(id);
+    const age=obs?Date.now()-obs.time*1000:Infinity;
+    el.hidden=age<0 || age>maxAge;
+    if(el.hidden)continue;
+    const radians=Math.PI/180;
+    const hav=Math.sin((place.lat-obs.lat)*radians/2)**2 +
+      Math.cos(place.lat*radians)*Math.cos(obs.lat*radians)*Math.sin((place.lon-obs.lon)*radians/2)**2;
+    const km=Math.round(12742*Math.asin(Math.sqrt(hav)));
+    const localTime=new Intl.DateTimeFormat('en-IN',{
+      day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'
+    }).format(obs.time*1000);
+    el.textContent=obs.station+' · '+fmt(obs.temp,'°C')+' · '+localTime+' IST · '+km+' km away';
+    container.hidden=false;
+  }
 }
+
 function render(){
   const online=station?.status==='online';
   const physical=online?{...station,history:stationHistory}:null;

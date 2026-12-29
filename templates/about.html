@@ -1,6 +1,7 @@
 {% extends 'pages.html' %}
 {% set title='About & API' %}
 {% set description='How the GPCA weather station combines campus sensors, Open-Meteo weather data and a virtual ESP8266. Explore the hardware and Flask API.' %}
+{% block extra_meta %}<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "How GPCA Weather Station works", "url": "https://gpca-weather-station.onrender.com/about", "description": "How the GPCA weather station combines campus sensors, Open-Meteo weather data and a virtual ESP8266. Explore the hardware and Flask API.", "author": [{"@type": "Person", "name": "Yawar Nazir Sheikh", "url": "https://yawar.is-a.dev/", "@id": "https://yawar.is-a.dev/#yawar"}, {"@type": "Person", "name": "Muhammad Yaseen"}], "image": "https://yawar.is-a.dev/gpca-overview.png"}</script>{% endblock %}
 {% block main %}
 <section class="scene hero compact">
 {% include 'mountains.html' %}

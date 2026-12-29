@@ -12,7 +12,9 @@
 <meta property="og:title" content="{{ title }} · GPCA Smart Weather Station">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="https://gpca-weather-station.onrender.com{{ request.path }}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://yawar.is-a.dev/gpca-landing.png">
+<meta name="twitter:card" content="summary_large_image">
+{% block extra_meta %}{% endblock %}
 <link rel="icon" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">

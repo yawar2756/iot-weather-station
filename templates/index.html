@@ -1,6 +1,7 @@
 {% extends 'pages.html' %}
 {% set title='Anantnag weather' %}
-{% set description='Explore Anantnag weather, seven-day forecasts and GPCA’s virtual and physical ESP8266 stations.' %}
+{% set description='Check Anantnag weather, temperature, humidity and wind with GPCA Smart Weather Station. Compare model estimates, campus sensors and a virtual ESP8266.' %}
+{% block extra_meta %}<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "GPCA Smart Weather Station", "url": "https://gpca-weather-station.onrender.com/", "description": "Check Anantnag weather, temperature, humidity and wind with GPCA Smart Weather Station. Compare model estimates, campus sensors and a virtual ESP8266.", "author": [{"@type": "Person", "name": "Yawar Nazir Sheikh", "url": "https://yawar.is-a.dev/", "@id": "https://yawar.is-a.dev/#yawar"}, {"@type": "Person", "name": "Muhammad Yaseen"}], "image": "https://yawar.is-a.dev/gpca-landing.png", "applicationCategory": "WeatherApplication", "operatingSystem": "Web", "isAccessibleForFree": true}</script>{% endblock %}
 {% block main %}
 <section class="scene hero" aria-label="Weather station overview">
 {% include 'mountains.html' %}
